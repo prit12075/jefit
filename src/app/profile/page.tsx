@@ -5,7 +5,8 @@ import { useApp } from "@/context/AppContext";
 import BottomNav from "@/components/BottomNav";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { FitnessGoal } from "@/types";
 
 const stagger = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.07 } } };
 const fadeUp = { hidden: { opacity: 0, y: 15 }, show: { opacity: 1, y: 0, transition: { duration: 0.35 } } };
@@ -16,12 +17,15 @@ export default function ProfilePage() {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Edit form state
   const [editName, setEditName] = useState("");
   const [editAge, setEditAge] = useState("");
   const [editHeight, setEditHeight] = useState("");
   const [editWeight, setEditWeight] = useState("");
+  const [editGoal, setEditGoal] = useState<FitnessGoal>("build_muscle");
+  const [customPhotoURL, setCustomPhotoURL] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) { router.replace("/auth"); return; }
@@ -30,7 +34,11 @@ export default function ProfilePage() {
       setEditAge(String(profile.age));
       setEditHeight(String(profile.height));
       setEditWeight(String(profile.weight));
+      setEditGoal(profile.fitnessGoal);
     }
+    // Load custom photo from localStorage
+    const savedPhoto = localStorage.getItem("jefit_custom_photo");
+    if (savedPhoto) setCustomPhotoURL(savedPhoto);
   }, [user, profile, router]);
 
   if (!user) return null;
@@ -43,10 +51,24 @@ export default function ProfilePage() {
         age: parseInt(editAge) || profile.age,
         height: parseInt(editHeight) || profile.height,
         weight: parseInt(editWeight) || profile.weight,
+        fitnessGoal: editGoal,
       });
       if (editName) updateUser({ displayName: editName });
     }
     setEditing(false);
+  };
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const dataUrl = reader.result as string;
+      setCustomPhotoURL(dataUrl);
+      localStorage.setItem("jefit_custom_photo", dataUrl);
+      updateUser({ photoURL: dataUrl });
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleLogout = () => {
@@ -54,6 +76,7 @@ export default function ProfilePage() {
     router.push("/auth");
   };
 
+  const displayPhoto = customPhotoURL || user.photoURL;
   const initials = (user.displayName || "U").split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2);
 
   const goalLabel: Record<string, string> = {
@@ -78,13 +101,37 @@ export default function ProfilePage() {
           {/* Profile header */}
           <motion.div variants={fadeUp} className="flex flex-col items-center text-center mb-8 pt-4">
             <div className="relative mb-4">
-              <div className="w-24 h-24 rounded-full bg-gradient-brand flex items-center justify-center shadow-glow">
-                <span className="text-3xl font-bold text-white">{initials}</span>
-              </div>
+              {displayPhoto ? (
+                <img
+                  src={displayPhoto}
+                  alt={user.displayName}
+                  className="w-24 h-24 rounded-full object-cover border-2 border-brand-500/30 shadow-glow"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <div className="w-24 h-24 rounded-full bg-gradient-brand flex items-center justify-center shadow-glow">
+                  <span className="text-3xl font-bold text-white">{initials}</span>
+                </div>
+              )}
               <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-green-500 border-4 border-surface flex items-center justify-center">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
               </div>
             </div>
+            {editing && (
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                className="text-xs text-brand-400 mb-2 hover:text-brand-300 transition-colors"
+              >
+                Change Photo
+              </button>
+            )}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleImageUpload}
+              className="hidden"
+            />
             <h1 className="text-2xl font-bold text-white">{user.displayName}</h1>
             <p className="text-white/40 text-sm">{user.email}</p>
             <div className="mt-3 flex items-center gap-2">
@@ -154,6 +201,18 @@ export default function ProfilePage() {
                       <input type="number" value={editWeight} onChange={(e) => setEditWeight(e.target.value)} className="input-field !py-3 text-sm" />
                     </div>
                   </div>
+                  <div>
+                    <label className="text-xs text-white/40 mb-1 block">Fitness Goal</label>
+                    <select
+                      value={editGoal}
+                      onChange={(e) => setEditGoal(e.target.value as FitnessGoal)}
+                      className="input-field !py-3 text-sm bg-surface-100 text-white"
+                    >
+                      {Object.entries(goalLabel).map(([value, label]) => (
+                        <option key={value} value={value}>{label}</option>
+                      ))}
+                    </select>
+                  </div>
                   <button onClick={() => setEditing(false)} className="text-xs text-white/30 hover:text-white/50 transition-colors">
                     Cancel
                   </button>
@@ -216,9 +275,8 @@ export default function ProfilePage() {
             ].map((item, i) => (
               <button
                 key={item.label}
-                className={`w-full flex items-center gap-4 p-4 hover:bg-white/[0.03] transition-all ${
-                  i < 3 ? "border-b border-white/[0.04]" : ""
-                }`}
+                className={`w-full flex items-center gap-4 p-4 hover:bg-white/[0.03] transition-all ${i < 3 ? "border-b border-white/[0.04]" : ""
+                  }`}
               >
                 <div className="w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center text-lg">
                   {item.icon}

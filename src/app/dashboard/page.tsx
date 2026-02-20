@@ -64,10 +64,29 @@ export default function DashboardPage() {
         <motion.div variants={stagger} initial="hidden" animate="show">
           {/* Header */}
           <motion.div variants={fadeUp} className="mb-8">
-            <p className="text-white/40 text-sm font-medium">{greeting()}</p>
-            <h1 className="text-3xl font-bold text-white mt-1">
-              {profile.name} <span className="text-2xl">👋</span>
-            </h1>
+            <div className="flex items-center gap-3">
+              {user.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt={user.displayName}
+                  className="w-12 h-12 rounded-full object-cover border-2 border-brand-500/30"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <div className="w-12 h-12 rounded-full bg-gradient-brand flex items-center justify-center shadow-glow flex-shrink-0">
+                  <span className="text-lg font-bold text-white">
+                    {(user.displayName || profile.name || "U").charAt(0).toUpperCase()}
+                  </span>
+                </div>
+              )}
+              <div>
+                <p className="text-white/40 text-sm font-medium">{greeting()}</p>
+                <h1 className="text-2xl font-bold text-white">
+                  {user.displayName || profile.name} <span className="text-xl">👋</span>
+                </h1>
+              </div>
+            </div>
+            <p className="text-white/30 text-xs mt-2">Welcome to JEFIT — your fitness companion</p>
           </motion.div>
 
           {/* Streak Card */}
@@ -186,8 +205,8 @@ export default function DashboardPage() {
                       key={day.day}
                       whileTap={{ scale: 0.95 }}
                       className={`flex-shrink-0 w-16 py-3 rounded-2xl text-center border transition-all ${isToday
-                          ? "border-brand-500/50 bg-brand-500/10"
-                          : "border-white/[0.06] bg-white/[0.03]"
+                        ? "border-brand-500/50 bg-brand-500/10"
+                        : "border-white/[0.06] bg-white/[0.03]"
                         }`}
                     >
                       <div className={`text-[10px] font-medium ${isToday ? "text-brand-400" : "text-white/30"}`}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
@@ -36,10 +36,18 @@ const slideVariants = {
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const { setProfile, generatePlan } = useApp();
+  const { setProfile, generatePlan, isOnboarded } = useApp();
   const { user } = useAuth();
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
+  const [validationError, setValidationError] = useState("");
+
+  // Redirect to dashboard if already onboarded
+  useEffect(() => {
+    if (isOnboarded) {
+      router.replace("/dashboard");
+    }
+  }, [isOnboarded, router]);
 
   // Form state — pre-fill name from Google/Apple login
   const [name, setName] = useState(user?.displayName || "");
@@ -51,38 +59,78 @@ export default function OnboardingPage() {
   const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel>("beginner");
   const [workoutPref, setWorkoutPref] = useState<WorkoutPreference>("both");
   const [equipment, setEquipment] = useState<Equipment[]>([]);
-  const [targetAreas, setTargetAreas] = useState<TargetArea[]>(["full_body"]);
+  const [targetAreas, setTargetAreas] = useState<TargetArea[]>([]);
   const [timeAvailability, setTimeAvailability] = useState(30);
   const [weeklyFrequency, setWeeklyFrequency] = useState(4);
   const [dietaryPref, setDietaryPref] = useState<DietaryPreference>("none");
 
-  const next = () => { setDir(1); setStep((s) => Math.min(s + 1, steps.length - 1)); };
-  const prev = () => { setDir(-1); setStep((s) => Math.max(s - 1, 0)); };
+  // Validate current step before proceeding
+  const validateStep = (): boolean => {
+    setValidationError("");
+    switch (step) {
+      case 0: // Welcome — no validation
+        return true;
+      case 1: // Basic Info
+        if (!name.trim()) { setValidationError("Please enter your name."); return false; }
+        if (!age || parseInt(age) < 10 || parseInt(age) > 120) { setValidationError("Please enter a valid age."); return false; }
+        if (!height || parseInt(height) < 50 || parseInt(height) > 300) { setValidationError("Please enter a valid height."); return false; }
+        if (!weight || parseInt(weight) < 20 || parseInt(weight) > 500) { setValidationError("Please enter a valid weight."); return false; }
+        return true;
+      case 2: // Fitness Goal — always has a default
+        return true;
+      case 3: // Experience — always has a default
+        return true;
+      case 4: // Workout Pref — always has a default
+        return true;
+      case 5: // Equipment — must select at least 1
+        if (equipment.length === 0) { setValidationError("Please select at least one equipment option to continue."); return false; }
+        return true;
+      case 6: // Target Areas — must select at least 1
+        if (targetAreas.length === 0) { setValidationError("Please select at least one target area to continue."); return false; }
+        return true;
+      case 7: // Schedule — always has defaults
+        return true;
+      case 8: // Diet — always has a default
+        return true;
+      default:
+        return true;
+    }
+  };
+
+  const next = () => {
+    if (!validateStep()) return;
+    setDir(1);
+    setStep((s) => Math.min(s + 1, steps.length - 1));
+  };
+  const prev = () => { setValidationError(""); setDir(-1); setStep((s) => Math.max(s - 1, 0)); };
 
   const toggleEquipment = (e: Equipment) => {
+    setValidationError("");
     setEquipment((prev) =>
       prev.includes(e) ? prev.filter((x) => x !== e) : [...prev, e]
     );
   };
 
   const toggleTarget = (t: TargetArea) => {
+    setValidationError("");
     setTargetAreas((prev) =>
       prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]
     );
   };
 
   const handleComplete = () => {
+    if (!validateStep()) return;
     const profile: UserProfile = {
-      name: name || "Athlete",
-      age: parseInt(age) || 25,
+      name: name.trim(),
+      age: parseInt(age),
       gender,
-      height: parseInt(height) || 170,
-      weight: parseInt(weight) || 70,
+      height: parseInt(height),
+      weight: parseInt(weight),
       fitnessGoal,
       experienceLevel,
       workoutPreference: workoutPref,
-      equipment: equipment.length > 0 ? equipment : ["no_equipment"],
-      targetAreas: targetAreas.length > 0 ? targetAreas : ["full_body"],
+      equipment,
+      targetAreas,
       timeAvailability,
       weeklyFrequency,
       dietaryPreference: dietaryPref,
@@ -205,8 +253,8 @@ export default function OnboardingPage() {
                       key={g.value}
                       onClick={() => setFitnessGoal(g.value)}
                       className={`w-full text-left p-4 rounded-2xl border transition-all duration-300 ${fitnessGoal === g.value
-                          ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
-                          : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
+                        ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
+                        : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
                         }`}
                     >
                       <div className="flex items-center gap-4">
@@ -236,8 +284,8 @@ export default function OnboardingPage() {
                       key={l.value}
                       onClick={() => setExperienceLevel(l.value)}
                       className={`w-full text-left p-5 rounded-2xl border transition-all duration-300 ${experienceLevel === l.value
-                          ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
-                          : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
+                        ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
+                        : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
                         }`}
                     >
                       <div className="flex items-center gap-4">
@@ -267,8 +315,8 @@ export default function OnboardingPage() {
                       key={w.value}
                       onClick={() => setWorkoutPref(w.value)}
                       className={`w-full text-left p-5 rounded-2xl border transition-all duration-300 ${workoutPref === w.value
-                          ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
-                          : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
+                        ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
+                        : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
                         }`}
                     >
                       <div className="flex items-center gap-4">
@@ -300,8 +348,8 @@ export default function OnboardingPage() {
                       key={e.value}
                       onClick={() => toggleEquipment(e.value)}
                       className={`p-4 rounded-2xl border text-center transition-all duration-300 ${equipment.includes(e.value)
-                          ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
-                          : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
+                        ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
+                        : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
                         }`}
                     >
                       <div className="text-3xl mb-2">{e.icon}</div>
@@ -329,8 +377,8 @@ export default function OnboardingPage() {
                       key={t.value}
                       onClick={() => toggleTarget(t.value)}
                       className={`p-4 rounded-2xl border text-center transition-all duration-300 ${targetAreas.includes(t.value)
-                          ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
-                          : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
+                        ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
+                        : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
                         }`}
                     >
                       <div className="text-3xl mb-2">{t.icon}</div>
@@ -354,8 +402,8 @@ export default function OnboardingPage() {
                         key={t}
                         onClick={() => setTimeAvailability(t)}
                         className={`py-4 rounded-2xl border text-center transition-all duration-300 ${timeAvailability === t
-                            ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
-                            : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
+                          ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
+                          : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
                           }`}
                       >
                         <div className="text-xl font-bold text-white">{t}</div>
@@ -373,8 +421,8 @@ export default function OnboardingPage() {
                         key={d}
                         onClick={() => setWeeklyFrequency(d)}
                         className={`py-4 rounded-2xl border text-center transition-all duration-300 ${weeklyFrequency === d
-                            ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
-                            : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
+                          ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
+                          : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
                           }`}
                       >
                         <div className="text-xl font-bold text-white">{d}</div>
@@ -401,8 +449,8 @@ export default function OnboardingPage() {
                       key={d.value}
                       onClick={() => setDietaryPref(d.value)}
                       className={`w-full text-left p-4 rounded-2xl border transition-all duration-300 ${dietaryPref === d.value
-                          ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
-                          : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
+                        ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
+                        : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
                         }`}
                     >
                       <div className="flex items-center gap-4">
@@ -420,6 +468,19 @@ export default function OnboardingPage() {
           </motion.div>
         </AnimatePresence>
       </div>
+
+      {/* Validation error */}
+      {validationError && (
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="relative z-10 px-6 pb-3"
+        >
+          <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm text-center">
+            {validationError}
+          </div>
+        </motion.div>
+      )}
 
       {/* Navigation buttons */}
       <div className="relative z-10 px-6 pb-8 flex gap-3">
