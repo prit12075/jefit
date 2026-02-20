@@ -60,7 +60,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-surface">
       <div className="ambient-glow" />
-      <div className="page-container relative z-10">
+      <div className="page-container relative z-10 page-enter">
         <motion.div variants={stagger} initial="hidden" animate="show">
           {/* Header */}
           <motion.div variants={fadeUp} className="mb-8">
@@ -99,9 +99,10 @@ export default function DashboardPage() {
                   <p className="text-4xl font-bold gradient-text">{stats.currentStreak} days</p>
                 </div>
                 <motion.div
-                  animate={{ rotate: [0, -10, 10, -5, 0] }}
-                  transition={{ duration: 0.6, delay: 0.8 }}
-                  className="w-16 h-16 rounded-2xl bg-gradient-brand flex items-center justify-center text-3xl shadow-glow"
+                  animate={{ rotate: [0, -10, 10, -5, 0], scale: [1, 1.1, 1] }}
+                  transition={{ duration: 0.8, delay: 0.5 }}
+                  className="w-16 h-16 rounded-2xl bg-gradient-fire flex items-center justify-center text-3xl"
+                  style={{ boxShadow: "0 0 24px rgba(249,115,22,0.4)" }}
                 >
                   🔥
                 </motion.div>

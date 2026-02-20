@@ -26,6 +26,9 @@ const steps = [
   "Target Areas",
   "Schedule",
   "Diet",
+  "Goal Type",
+  "Target Weight",
+  "Timeline",
 ];
 
 const slideVariants = {
@@ -63,6 +66,11 @@ export default function OnboardingPage() {
   const [timeAvailability, setTimeAvailability] = useState(30);
   const [weeklyFrequency, setWeeklyFrequency] = useState(4);
   const [dietaryPref, setDietaryPref] = useState<DietaryPreference>("none");
+  const [goalType, setGoalType] = useState<"lose_weight" | "gain_muscle" | "maintain">("lose_weight");
+  const [targetWeight, setTargetWeight] = useState("");
+  const [timelineStart, setTimelineStart] = useState(new Date().toISOString().split("T")[0]);
+  const [timelineEnd, setTimelineEnd] = useState("");
+  const [planFrequency, setPlanFrequency] = useState(5);
 
   // Validate current step before proceeding
   const validateStep = (): boolean => {
@@ -91,6 +99,15 @@ export default function OnboardingPage() {
       case 7: // Schedule — always has defaults
         return true;
       case 8: // Diet — always has a default
+        return true;
+      case 9: // Goal Type — always has a default
+        return true;
+      case 10: // Target Weight
+        if (!targetWeight || parseInt(targetWeight) < 20 || parseInt(targetWeight) > 500) { setValidationError("Please enter a valid target weight."); return false; }
+        return true;
+      case 11: // Timeline
+        if (!timelineEnd) { setValidationError("Please select an end date for your goal."); return false; }
+        if (new Date(timelineEnd) <= new Date(timelineStart)) { setValidationError("End date must be after start date."); return false; }
         return true;
       default:
         return true;
@@ -132,8 +149,11 @@ export default function OnboardingPage() {
       equipment,
       targetAreas,
       timeAvailability,
-      weeklyFrequency,
+      weeklyFrequency: planFrequency,
       dietaryPreference: dietaryPref,
+      targetWeight: parseInt(targetWeight) || parseInt(weight),
+      goalTimeline: { start: timelineStart, end: timelineEnd },
+      goalType,
     };
     setProfile(profile);
     setTimeout(() => {
@@ -462,6 +482,131 @@ export default function OnboardingPage() {
                       </div>
                     </button>
                   ))}
+                </div>
+              </div>
+            )}
+
+            {/* NEW PREMIUM STEPS */}
+            {step === 9 && (
+              <div>
+                <h2 className="text-3xl font-bold text-white mb-2">What&apos;s Your Goal?</h2>
+                <p className="text-white/40 mb-8">This helps us build your progress curve</p>
+                <div className="space-y-4">
+                  {([
+                    { value: "lose_weight" as const, label: "Lose Weight", icon: "🔥", desc: "Burn fat and get lean", gradient: "from-orange-500 to-red-500" },
+                    { value: "gain_muscle" as const, label: "Gain Muscle", icon: "💪", desc: "Build strength and mass", gradient: "from-blue-500 to-purple-500" },
+                    { value: "maintain" as const, label: "Maintain", icon: "⚖️", desc: "Stay at current weight", gradient: "from-green-500 to-emerald-500" },
+                  ]).map((g) => (
+                    <button
+                      key={g.value}
+                      onClick={() => setGoalType(g.value)}
+                      className={`w-full text-left p-5 rounded-2xl border transition-all duration-300 relative overflow-hidden ${goalType === g.value
+                          ? "border-brand-500/50 bg-brand-500/10"
+                          : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
+                        }`}
+                    >
+                      {goalType === g.value && (
+                        <div className={`absolute top-0 right-0 w-28 h-28 bg-gradient-to-br ${g.gradient} rounded-full blur-3xl opacity-20 -translate-y-1/2 translate-x-1/2`} />
+                      )}
+                      <div className="flex items-center gap-4 relative z-10">
+                        <div className="text-3xl">{g.icon}</div>
+                        <div>
+                          <div className="font-bold text-white text-lg">{g.label}</div>
+                          <div className="text-sm text-white/40">{g.desc}</div>
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {step === 10 && (
+              <div>
+                <h2 className="text-3xl font-bold text-white mb-2">Target Weight</h2>
+                <p className="text-white/40 mb-8">Set your goal weight</p>
+                <div className="glass-card p-6 mb-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <p className="text-sm text-white/40">Current Weight</p>
+                      <p className="text-2xl font-bold text-white">{weight || "—"} kg</p>
+                    </div>
+                    <div className="text-3xl">→</div>
+                    <div className="text-right">
+                      <p className="text-sm text-white/40">Target Weight</p>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="number"
+                          value={targetWeight}
+                          onChange={(e) => setTargetWeight(e.target.value)}
+                          placeholder="—"
+                          className="w-24 text-right text-2xl font-bold bg-transparent border-b-2 border-brand-500/50 text-white outline-none py-1"
+                        />
+                        <span className="text-white/40">kg</span>
+                      </div>
+                    </div>
+                  </div>
+                  {targetWeight && weight && (
+                    <div className="text-center pt-4 border-t border-white/[0.06]">
+                      <p className="text-sm text-white/40">
+                        {parseInt(targetWeight) < parseInt(weight)
+                          ? `You need to lose ${parseInt(weight) - parseInt(targetWeight)} kg`
+                          : parseInt(targetWeight) > parseInt(weight)
+                            ? `You need to gain ${parseInt(targetWeight) - parseInt(weight)} kg`
+                            : "You're already at your target! 🎉"}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {step === 11 && (
+              <div>
+                <h2 className="text-3xl font-bold text-white mb-2">Your Timeline</h2>
+                <p className="text-white/40 mb-8">When do you want to reach your goal?</p>
+
+                <div className="space-y-4 mb-8">
+                  <div className="glass-card p-5">
+                    <p className="text-sm text-white/40 mb-2">Start Date</p>
+                    <input
+                      type="date"
+                      value={timelineStart}
+                      onChange={(e) => setTimelineStart(e.target.value)}
+                      className="w-full bg-transparent text-white text-lg font-semibold outline-none"
+                    />
+                  </div>
+                  <div className="glass-card p-5">
+                    <p className="text-sm text-white/40 mb-2">End Date</p>
+                    <input
+                      type="date"
+                      value={timelineEnd}
+                      onChange={(e) => setTimelineEnd(e.target.value)}
+                      className="w-full bg-transparent text-white text-lg font-semibold outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-sm font-semibold text-white mb-3">Workout Frequency</p>
+                  <div className="grid grid-cols-3 gap-3">
+                    {[3, 5, 6].map((d) => (
+                      <button
+                        key={d}
+                        onClick={() => setPlanFrequency(d)}
+                        className={`py-5 rounded-2xl border text-center transition-all duration-300 relative overflow-hidden ${planFrequency === d
+                            ? "border-brand-500/50 bg-brand-500/10"
+                            : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
+                          }`}
+                      >
+                        <div className="text-2xl font-bold text-white">{d}</div>
+                        <div className="text-xs text-white/40 mt-1">days/week</div>
+                        <div className="text-[10px] text-white/25 mt-0.5">
+                          {d === 3 ? "Steady" : d === 5 ? "Moderate" : "Intense"}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}

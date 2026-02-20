@@ -12,11 +12,12 @@ const stagger = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { stag
 const fadeUp = { hidden: { opacity: 0, y: 15 }, show: { opacity: 1, y: 0, transition: { duration: 0.35 } } };
 
 export default function ProfilePage() {
-  const { user, logout, updateUser } = useAuth();
+  const { user, logout, deleteAccount, updateUser } = useAuth();
   const { profile, stats, setProfile } = useApp();
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Edit form state
@@ -268,13 +269,14 @@ export default function ProfilePage() {
           {/* Settings/Actions */}
           <motion.div variants={fadeUp} className="glass-card mb-4 overflow-hidden">
             {[
-              { icon: "🔔", label: "Notifications", desc: "Manage reminders" },
-              { icon: "🎯", label: "Goals", desc: "Update fitness goals" },
-              { icon: "📏", label: "Units", desc: "Metric (kg, cm)" },
-              { icon: "🌙", label: "Appearance", desc: "Dark mode" },
+              { icon: "🔔", label: "Notifications", desc: "Manage reminders", href: "/settings/notifications" },
+              { icon: "🎯", label: "Goals", desc: "Update fitness goals", href: "/settings/goals" },
+              { icon: "📏", label: "Units", desc: "Metric (kg, cm)", href: "/settings/units" },
+              { icon: "🌙", label: "Appearance", desc: "Dark mode", href: "/settings/appearance" },
             ].map((item, i) => (
               <button
                 key={item.label}
+                onClick={() => router.push(item.href)}
                 className={`w-full flex items-center gap-4 p-4 hover:bg-white/[0.03] transition-all ${i < 3 ? "border-b border-white/[0.04]" : ""
                   }`}
               >
@@ -291,12 +293,18 @@ export default function ProfilePage() {
           </motion.div>
 
           {/* Logout */}
-          <motion.div variants={fadeUp}>
+          <motion.div variants={fadeUp} className="space-y-3">
             <button
               onClick={() => setShowLogoutConfirm(true)}
               className="w-full py-4 rounded-2xl border border-red-500/20 bg-red-500/5 text-red-400 font-medium text-sm hover:bg-red-500/10 transition-all"
             >
               Sign Out
+            </button>
+            <button
+              onClick={() => setShowDeleteConfirm(true)}
+              className="w-full py-4 rounded-2xl border border-red-600/30 bg-red-600/5 text-red-500 font-medium text-sm hover:bg-red-600/15 transition-all"
+            >
+              Delete Account
             </button>
           </motion.div>
 
@@ -330,6 +338,44 @@ export default function ProfilePage() {
                     </button>
                     <button onClick={handleLogout} className="flex-1 py-3 rounded-2xl bg-red-500/20 border border-red-500/30 text-red-400 font-semibold text-sm hover:bg-red-500/30 transition-all">
                       Sign Out
+                    </button>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Delete Account confirmation modal */}
+          <AnimatePresence>
+            {showDeleteConfirm && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 z-[100] flex items-center justify-center px-6 bg-black/60 backdrop-blur-sm"
+                onClick={() => setShowDeleteConfirm(false)}
+              >
+                <motion.div
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.9, opacity: 0 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="glass-card p-6 w-full max-w-sm text-center"
+                >
+                  <div className="w-14 h-14 rounded-full bg-red-600/10 flex items-center justify-center mx-auto mb-4">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
+                      <line x1="10" y1="11" x2="10" y2="17" /><line x1="14" y1="11" x2="14" y2="17" />
+                    </svg>
+                  </div>
+                  <h3 className="text-lg font-bold text-white mb-1">Delete Account?</h3>
+                  <p className="text-sm text-white/40 mb-6">This will permanently delete all your data, workouts, and progress. This cannot be undone.</p>
+                  <div className="flex gap-3">
+                    <button onClick={() => setShowDeleteConfirm(false)} className="btn-secondary flex-1 !py-3 text-sm">
+                      Cancel
+                    </button>
+                    <button onClick={deleteAccount} className="flex-1 py-3 rounded-2xl bg-red-600/20 border border-red-600/30 text-red-500 font-semibold text-sm hover:bg-red-600/30 transition-all">
+                      Delete Forever
                     </button>
                   </div>
                 </motion.div>

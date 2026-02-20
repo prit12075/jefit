@@ -106,6 +106,107 @@ export default function ProgressPage() {
             </div>
           </motion.div>
 
+          {/* Smart Progress Graph */}
+          {profile.goalTimeline && profile.targetWeight && profile.goalType !== "maintain" && (() => {
+            const startDate = new Date(profile.goalTimeline!.start);
+            const endDate = new Date(profile.goalTimeline!.end);
+            const totalDays = Math.max(1, Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)));
+            const startWeight = profile.weight;
+            const targetW = profile.targetWeight!;
+            const freq = profile.weeklyFrequency || 5;
+
+            // Generate curve based on frequency
+            // 3 days = slower (linear-ish), 5 = moderate (slight curve), 6 = fast (aggressive curve)
+            const easeFactor = freq === 3 ? 0.6 : freq === 5 ? 1.0 : 1.5;
+            const numPoints = Math.min(12, Math.max(6, Math.floor(totalDays / 7)));
+            const graphData = [];
+
+            for (let i = 0; i <= numPoints; i++) {
+              const t = i / numPoints; // 0..1 progress
+              // Ease function: faster start for higher frequency
+              const eased = 1 - Math.pow(1 - t, easeFactor);
+              const expectedWeight = Math.round((startWeight + (targetW - startWeight) * eased) * 10) / 10;
+              const pointDate = new Date(startDate.getTime() + (endDate.getTime() - startDate.getTime()) * t);
+              const label = `${pointDate.toLocaleString("en", { month: "short" })} ${pointDate.getDate()}`;
+              graphData.push({ date: label, expected: expectedWeight });
+            }
+
+            const formatDate = (d: Date) => d.toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" });
+
+            return (
+              <motion.div variants={fadeUp} className="glass-card p-5 mb-6 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-brand rounded-full blur-3xl opacity-10 -translate-y-1/2 translate-x-1/2" />
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-1">
+                    <h2 className="font-semibold text-white">Smart Progress</h2>
+                    <span className="text-[10px] px-2 py-1 rounded-full bg-brand-500/15 text-brand-400 font-semibold">
+                      {freq} days/week
+                    </span>
+                  </div>
+                  <p className="text-xs text-white/30 mb-4">
+                    Expected {profile.goalType === "lose_weight" ? "weight loss" : "muscle gain"} curve
+                  </p>
+
+                  {/* Start/End badges */}
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="text-center">
+                      <p className="text-[10px] text-white/30">Start</p>
+                      <p className="text-lg font-bold text-white">{startWeight} kg</p>
+                      <p className="text-[10px] text-white/40">{formatDate(startDate)}</p>
+                    </div>
+                    <div className="flex-1 mx-4 h-px bg-gradient-to-r from-brand-500/40 to-accent-purple/40" />
+                    <div className="text-center">
+                      <p className="text-[10px] text-white/30">Target</p>
+                      <p className="text-lg font-bold gradient-text">{targetW} kg</p>
+                      <p className="text-[10px] text-white/40">{formatDate(endDate)}</p>
+                    </div>
+                  </div>
+
+                  {/* Chart */}
+                  <div className="h-52">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={graphData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+                        <defs>
+                          <linearGradient id="smartGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#0090ff" stopOpacity={0.35} />
+                            <stop offset="50%" stopColor="#a855f7" stopOpacity={0.15} />
+                            <stop offset="95%" stopColor="#a855f7" stopOpacity={0} />
+                          </linearGradient>
+                          <linearGradient id="smartStroke" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stopColor="#0090ff" />
+                            <stop offset="100%" stopColor="#a855f7" />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.03)" />
+                        <XAxis dataKey="date" tick={{ fill: "rgba(255,255,255,0.25)", fontSize: 9 }} axisLine={false} tickLine={false} />
+                        <YAxis domain={["auto", "auto"]} tick={{ fill: "rgba(255,255,255,0.25)", fontSize: 9 }} axisLine={false} tickLine={false} />
+                        <Tooltip content={<CustomTooltip />} />
+                        <Area
+                          type="monotone"
+                          dataKey="expected"
+                          stroke="url(#smartStroke)"
+                          strokeWidth={3}
+                          fill="url(#smartGrad)"
+                          dot={{ fill: "#0090ff", strokeWidth: 0, r: 3 }}
+                          activeDot={{ fill: "#a855f7", strokeWidth: 2, stroke: "#fff", r: 5 }}
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+
+                  {/* Speed labels */}
+                  <div className="flex items-center justify-center gap-6 mt-3">
+                    {[{ d: 3, label: "Steady", color: "text-green-400" }, { d: 5, label: "Moderate", color: "text-brand-400" }, { d: 6, label: "Intense", color: "text-orange-400" }].map((s) => (
+                      <span key={s.d} className={`text-[10px] font-medium ${freq === s.d ? s.color : "text-white/20"}`}>
+                        {s.d}d = {s.label}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })()}
+
           {/* Weight chart — always visible */}
           <motion.div variants={fadeUp} className="glass-card p-5 mb-6">
             <h2 className="font-semibold text-white mb-1">Weight Progress</h2>
@@ -188,9 +289,13 @@ export default function ProgressPage() {
               <div className="space-y-3">
                 {stats.progressHistory.slice().reverse().map((entry, i) => (
                   <div key={i} className="glass-card p-4 flex items-center gap-4">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg ${entry.workoutCompleted ? "bg-green-500/20" : "bg-white/[0.05]"
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${entry.workoutCompleted ? "bg-green-500/20" : "bg-white/[0.05]"
                       }`}>
-                      {entry.workoutCompleted ? "✅" : "😴"}
+                      {entry.workoutCompleted ? (
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                      ) : (
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" /></svg>
+                      )}
                     </div>
                     <div className="flex-1">
                       <p className="text-sm font-medium text-white">
@@ -209,7 +314,9 @@ export default function ProgressPage() {
               </div>
             ) : (
               <div className="glass-card p-8 text-center">
-                <div className="text-4xl mb-3">🚀</div>
+                <div className="w-14 h-14 rounded-full bg-brand-500/10 flex items-center justify-center mx-auto mb-3">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0090ff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2L11 13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></svg>
+                </div>
                 <h3 className="text-lg font-semibold text-white mb-2">No Activity Yet</h3>
                 <p className="text-white/40 text-sm">Complete your first workout and your progress will show up here!</p>
               </div>

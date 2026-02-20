@@ -21,6 +21,7 @@ interface AuthContextType {
   loginWithApple: () => Promise<void>;
   forgotPassword: (email: string) => Promise<void>;
   logout: () => void;
+  deleteAccount: () => void;
   updateUser: (updates: Partial<AuthUser>) => void;
 }
 
@@ -112,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     persistUser(u);
   };
 
-  // Real Google OAuth login
+  // Real Google OAuth login — force account selection every time
   const loginWithGoogle = async () => {
     await nextAuthSignIn("google", { callbackUrl: "/onboarding" });
   };
@@ -128,11 +129,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     setUser(null);
+    // Clear ALL jefit data from localStorage
+    const keysToRemove = Object.keys(localStorage).filter(k => k.startsWith("jefit_"));
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+    // Sign out of NextAuth (clears OAuth session)
+    nextAuthSignOut({ callbackUrl: "/auth" });
+  };
+
+  // Delete all user data and sign out completely
+  const deleteAccount = () => {
+    setUser(null);
+    // Clear everything from localStorage
+    const keysToRemove = Object.keys(localStorage).filter(k => k.startsWith("jefit_"));
+    keysToRemove.forEach(k => localStorage.removeItem(k));
     localStorage.removeItem("jefit_auth_user");
-    // If there's an OAuth session, sign out of NextAuth too
-    if (session) {
-      nextAuthSignOut({ callbackUrl: "/auth" });
-    }
+    // Sign out
+    nextAuthSignOut({ callbackUrl: "/auth" });
   };
 
   const updateUser = (updates: Partial<AuthUser>) => {
@@ -145,7 +157,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, signup, loginWithGoogle, loginWithApple, forgotPassword, logout, updateUser }}>
+    <AuthContext.Provider value={{ user, isLoading, login, signup, loginWithGoogle, loginWithApple, forgotPassword, logout, deleteAccount, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

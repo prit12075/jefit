@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { AppProvider } from "@/context/AppContext";
 import { AuthProvider } from "@/context/AuthContext";
+import { ThemeProvider } from "@/context/ThemeContext";
+import { UnitsProvider } from "@/context/UnitsContext";
 import ClientNotifications from "@/components/ClientNotifications";
 import SessionWrapper from "@/components/SessionWrapper";
 
@@ -17,8 +19,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SessionWrapper>
           <AuthProvider>
             <AppProvider>
-              <ClientNotifications />
-              {children}
+              <ThemeProvider>
+                <UnitsProvider>
+                  <ClientNotifications />
+                  {children}
+                </UnitsProvider>
+              </ThemeProvider>
             </AppProvider>
           </AuthProvider>
         </SessionWrapper>
