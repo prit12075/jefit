@@ -123,22 +123,33 @@ function getSetsAndReps(profile: UserProfile, exercise: Exercise): { sets: numbe
 export function generateWeeklyPlan(profile: UserProfile): WeeklyPlan {
   const available = filterExercises(profile);
   const dayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-  const labels: Record<string, string[]> = {
-    "3": ["Push", "Pull", "Legs", "Rest", "Rest", "Rest", "Rest"],
-    "4": ["Upper Body", "Lower Body", "Rest", "Push", "Pull", "Rest", "Rest"],
-    "5": ["Chest & Triceps", "Back & Biceps", "Legs", "Shoulders & Core", "Full Body", "Rest", "Rest"],
-    "6": ["Push", "Pull", "Legs", "Push", "Pull", "Legs", "Rest"],
+  const labelPatterns: Record<number, string[]> = {
+    3: ["Push", "Pull", "Legs"],
+    4: ["Upper Body", "Lower Body", "Push", "Pull"],
+    5: ["Chest & Triceps", "Back & Biceps", "Legs", "Shoulders & Core", "Full Body"],
+    6: ["Push", "Pull", "Legs", "Push", "Pull", "Legs"],
   };
 
-  const dayLabels = labels[String(profile.weeklyFrequency)] || labels["4"];
+  const normalizedFrequency = Math.min(6, Math.max(3, profile.weeklyFrequency || 4));
+  const fallbackDays = dayNames.slice(0, normalizedFrequency);
+  const selectedDays = (profile.selectedWorkoutDays && profile.selectedWorkoutDays.length > 0
+    ? profile.selectedWorkoutDays
+    : fallbackDays
+  ).filter((day) => dayNames.includes(day));
+  const trainingDaySet = new Set(selectedDays);
+  const pattern = labelPatterns[normalizedFrequency] || labelPatterns[4];
+  let trainingDayCounter = 0;
   const exercisesPerWorkout = Math.floor(profile.timeAvailability / 8); // ~8 min per exercise
 
   const days: WorkoutPlanDay[] = dayNames.map((day, i) => {
-    const isRestDay = dayLabels[i] === "Rest";
+    const isRestDay = !trainingDaySet.has(day);
 
     if (isRestDay) {
       return { day, label: "Rest Day", isRestDay: true, exercises: [] };
     }
+
+    const label = pattern[trainingDayCounter % pattern.length];
+    trainingDayCounter += 1;
 
     const targetMuscles = getTargetMusclesForDay(i, profile);
     const selectedExercises = pickExercises(available, targetMuscles, Math.min(exercisesPerWorkout, 8), profile);
@@ -165,7 +176,7 @@ export function generateWeeklyPlan(profile: UserProfile): WeeklyPlan {
       }
     }
 
-    return { day, label: dayLabels[i], isRestDay: false, exercises: planned };
+    return { day, label, isRestDay: false, exercises: planned };
   });
 
   const totalDuration = days.reduce((sum, d) => {

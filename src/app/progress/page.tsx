@@ -2,6 +2,7 @@
 
 import { useApp } from "@/context/AppContext";
 import BottomNav from "@/components/BottomNav";
+import ProgressProjectionChart from "@/components/ProgressProjectionChart";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -52,12 +53,20 @@ export default function ProgressPage() {
     ? stats.progressHistory.map((e) => ({ date: e.date.slice(5), calories: e.caloriesBurned, duration: e.workoutDuration }))
     : getEmptyDays();
 
-  const CustomTooltip = ({ active, payload, label }: any) => {
+  const CustomTooltip = ({
+    active,
+    payload,
+    label,
+  }: {
+    active?: boolean;
+    payload?: Array<{ name: string; value: number; color: string }>;
+    label?: string;
+  }) => {
     if (active && payload && payload.length) {
       return (
         <div className="rounded-xl border border-white/[0.1] bg-surface-100/95 backdrop-blur-xl px-3 py-2 shadow-xl">
           <p className="text-xs text-white/40 mb-1">{label}</p>
-          {payload.map((entry: any, i: number) => (
+          {payload.map((entry, i: number) => (
             <p key={i} className="text-sm font-semibold" style={{ color: entry.color }}>
               {entry.name}: {entry.value}{entry.name === "weight" ? " kg" : entry.name === "calories" ? " cal" : " min"}
             </p>
@@ -106,106 +115,24 @@ export default function ProgressPage() {
             </div>
           </motion.div>
 
-          {/* Smart Progress Graph */}
-          {profile.goalTimeline && profile.targetWeight && profile.goalType !== "maintain" && (() => {
-            const startDate = new Date(profile.goalTimeline!.start);
-            const endDate = new Date(profile.goalTimeline!.end);
-            const totalDays = Math.max(1, Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)));
-            const startWeight = profile.weight;
-            const targetW = profile.targetWeight!;
-            const freq = profile.weeklyFrequency || 5;
-
-            // Generate curve based on frequency
-            // 3 days = slower (linear-ish), 5 = moderate (slight curve), 6 = fast (aggressive curve)
-            const easeFactor = freq === 3 ? 0.6 : freq === 5 ? 1.0 : 1.5;
-            const numPoints = Math.min(12, Math.max(6, Math.floor(totalDays / 7)));
-            const graphData = [];
-
-            for (let i = 0; i <= numPoints; i++) {
-              const t = i / numPoints; // 0..1 progress
-              // Ease function: faster start for higher frequency
-              const eased = 1 - Math.pow(1 - t, easeFactor);
-              const expectedWeight = Math.round((startWeight + (targetW - startWeight) * eased) * 10) / 10;
-              const pointDate = new Date(startDate.getTime() + (endDate.getTime() - startDate.getTime()) * t);
-              const label = `${pointDate.toLocaleString("en", { month: "short" })} ${pointDate.getDate()}`;
-              graphData.push({ date: label, expected: expectedWeight });
-            }
-
-            const formatDate = (d: Date) => d.toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" });
-
-            return (
-              <motion.div variants={fadeUp} className="glass-card p-5 mb-6 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-brand rounded-full blur-3xl opacity-10 -translate-y-1/2 translate-x-1/2" />
-                <div className="relative z-10">
-                  <div className="flex items-center justify-between mb-1">
-                    <h2 className="font-semibold text-white">Smart Progress</h2>
-                    <span className="text-[10px] px-2 py-1 rounded-full bg-brand-500/15 text-brand-400 font-semibold">
-                      {freq} days/week
-                    </span>
-                  </div>
-                  <p className="text-xs text-white/30 mb-4">
-                    Expected {profile.goalType === "lose_weight" ? "weight loss" : "muscle gain"} curve
-                  </p>
-
-                  {/* Start/End badges */}
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="text-center">
-                      <p className="text-[10px] text-white/30">Start</p>
-                      <p className="text-lg font-bold text-white">{startWeight} kg</p>
-                      <p className="text-[10px] text-white/40">{formatDate(startDate)}</p>
-                    </div>
-                    <div className="flex-1 mx-4 h-px bg-gradient-to-r from-brand-500/40 to-accent-purple/40" />
-                    <div className="text-center">
-                      <p className="text-[10px] text-white/30">Target</p>
-                      <p className="text-lg font-bold gradient-text">{targetW} kg</p>
-                      <p className="text-[10px] text-white/40">{formatDate(endDate)}</p>
-                    </div>
-                  </div>
-
-                  {/* Chart */}
-                  <div className="h-52">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={graphData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
-                        <defs>
-                          <linearGradient id="smartGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#0090ff" stopOpacity={0.35} />
-                            <stop offset="50%" stopColor="#a855f7" stopOpacity={0.15} />
-                            <stop offset="95%" stopColor="#a855f7" stopOpacity={0} />
-                          </linearGradient>
-                          <linearGradient id="smartStroke" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0%" stopColor="#0090ff" />
-                            <stop offset="100%" stopColor="#a855f7" />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.03)" />
-                        <XAxis dataKey="date" tick={{ fill: "rgba(255,255,255,0.25)", fontSize: 9 }} axisLine={false} tickLine={false} />
-                        <YAxis domain={["auto", "auto"]} tick={{ fill: "rgba(255,255,255,0.25)", fontSize: 9 }} axisLine={false} tickLine={false} />
-                        <Tooltip content={<CustomTooltip />} />
-                        <Area
-                          type="monotone"
-                          dataKey="expected"
-                          stroke="url(#smartStroke)"
-                          strokeWidth={3}
-                          fill="url(#smartGrad)"
-                          dot={{ fill: "#0090ff", strokeWidth: 0, r: 3 }}
-                          activeDot={{ fill: "#a855f7", strokeWidth: 2, stroke: "#fff", r: 5 }}
-                        />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </div>
-
-                  {/* Speed labels */}
-                  <div className="flex items-center justify-center gap-6 mt-3">
-                    {[{ d: 3, label: "Steady", color: "text-green-400" }, { d: 5, label: "Moderate", color: "text-brand-400" }, { d: 6, label: "Intense", color: "text-orange-400" }].map((s) => (
-                      <span key={s.d} className={`text-[10px] font-medium ${freq === s.d ? s.color : "text-white/20"}`}>
-                        {s.d}d = {s.label}
-                      </span>
-                    ))}
-                  </div>
+          {/* Predicted vs Actual comparison */}
+          {profile.goalTimeline && profile.targetWeight && (
+            <motion.div variants={fadeUp} className="glass-card p-5 mb-6 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-brand rounded-full blur-3xl opacity-10 -translate-y-1/2 translate-x-1/2" />
+              <div className="relative z-10">
+                <div className="flex items-center justify-between mb-1">
+                  <h2 className="font-semibold text-white">Expected vs Actual</h2>
+                  <span className="text-[10px] px-2 py-1 rounded-full bg-brand-500/15 text-brand-400 font-semibold">
+                    {profile.weeklyFrequency} days/week
+                  </span>
                 </div>
-              </motion.div>
-            );
-          })()}
+                <p className="text-xs text-white/30 mb-4">
+                  Compare your projected timeline with real check-ins.
+                </p>
+                <ProgressProjectionChart profile={profile} progressHistory={stats.progressHistory} />
+              </div>
+            </motion.div>
+          )}
 
           {/* Weight chart — always visible */}
           <motion.div variants={fadeUp} className="glass-card p-5 mb-6">

@@ -170,3 +170,97 @@ export const categoryInfo: Record<string, { label: string; icon: string; color: 
   stretching: { label: "Stretching", icon: "🤸", color: "text-green-400", gradient: "from-green-600 to-emerald-400", count: getExercisesByCategory("stretching").length },
   mobility: { label: "Mobility", icon: "🔄", color: "text-cyan-400", gradient: "from-cyan-600 to-teal-400", count: getExercisesByCategory("mobility").length },
 };
+
+// Per-exercise unique icons
+export const exerciseIcons: Record<string, string> = {
+  // Chest
+  s001: "🏋️", // Barbell Bench Press
+  s002: "💪", // Dumbbell Chest Press
+  s003: "📐", // Incline Dumbbell Press
+  s004: "🔗", // Cable Flyes
+  s005: "🫸", // Push-Ups
+  s006: "🦋", // Dumbbell Flyes
+  s007: "⬇️", // Decline Bench Press
+  s008: "🔽", // Chest Dips
+  // Back
+  s009: "🏗️", // Barbell Deadlift
+  s010: "🧗", // Pull-Ups
+  s011: "🚣", // Bent-Over Row
+  s012: "🤚", // Single-Arm Row
+  s013: "⬇️", // Lat Pulldown
+  s014: "🪢", // Seated Cable Row
+  s015: "🎯", // Face Pulls
+  s016: "🅱️", // T-Bar Row
+  // Shoulders
+  s017: "⬆️", // Overhead Press
+  s018: "🦅", // Lateral Raises
+  s019: "🔄", // Arnold Press
+  s020: "🙌", // Front Raises
+  s021: "🪽", // Reverse Flyes
+  // Arms
+  s022: "💪", // Barbell Curls
+  s023: "🔨", // Hammer Curls
+  s024: "📏", // Tricep Pushdowns
+  s025: "💀", // Skull Crushers
+  s026: "🎯", // Concentration Curls
+  s027: "💎", // Diamond Push-Ups
+  s028: "🙆", // Overhead Tricep Extension
+  // Legs
+  s029: "🦵", // Back Squat
+  s030: "🍑", // Romanian Deadlift
+  s031: "🦿", // Leg Press
+  s032: "🚶", // Walking Lunges
+  s033: "🦵", // Leg Extensions
+  s034: "🦵", // Leg Curls
+  s035: "🇧🇬", // Bulgarian Split Squats
+  s036: "🦶", // Calf Raises
+  s037: "🏆", // Goblet Squats
+  s038: "🍑", // Hip Thrusts
+  // Core
+  s039: "🪵", // Plank
+  s040: "🎢", // Crunches
+  s041: "🚲", // Bicycle Crunches
+  s042: "🦵", // Leg Raises
+  s043: "🗻", // Mountain Climbers
+  s044: "🪵", // Dead Bug
+  s045: "🌊", // Russian Twists
+  // Cardio
+  c001: "🏃", // Running
+  c002: "🚴", // Cycling
+  c003: "🚣", // Rowing Machine
+  c004: "🪢", // Jump Rope
+  c005: "🧗", // Stair Climber
+  c006: "🏊", // Swimming
+  // HIIT
+  h001: "⚡", // Burpees
+  h002: "🦵", // Jump Squats
+  h003: "🏔️", // Mountain Climbers
+  h004: "⬆️", // High Knees
+  h005: "🥊", // Box Jumps
+  h006: "🤸", // Jumping Lunges
+  // Yoga
+  y001: "🧘", // Sun Salutation
+  y002: "🌳", // Tree Pose
+  y003: "🐕", // Downward Dog
+  y004: "⚔️", // Warrior Poses
+  y005: "🐍", // Cobra Pose
+  y006: "👶", // Child's Pose
+  // Stretching
+  st001: "🦵", // Hamstring Stretch
+  st002: "🦋", // Hip Flexor Stretch
+  st003: "💆", // Shoulder Stretch
+  st004: "🧎", // Quad Stretch
+  st005: "🐱", // Cat-Cow Stretch
+  st006: "🧘", // Pigeon Pose
+  // Mobility
+  m001: "🔄", // Hip Circles
+  m002: "💫", // Shoulder Dislocates
+  m003: "🦵", // Ankle Mobility
+  m004: "🔃", // Thoracic Spine Rotation
+  m005: "🦵", // Deep Squat Hold
+  m006: "🫱", // Wrist Circles
+};
+
+export function getExerciseIcon(id: string): string {
+  return exerciseIcons[id] || categoryInfo[exercises.find(e => e.id === id)?.category || "strength"]?.icon || "💪";
+}

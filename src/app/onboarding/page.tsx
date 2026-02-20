@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
@@ -15,6 +15,7 @@ import {
   TargetArea,
   DietaryPreference,
 } from "@/types";
+import { calculateEstimatedEndDate } from "@/lib/progressPrediction";
 
 const steps = [
   "Welcome",
@@ -28,13 +29,21 @@ const steps = [
   "Diet",
   "Goal Type",
   "Target Weight",
-  "Timeline",
+  "Estimated Timeline",
 ];
 
+const weekDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
 const slideVariants = {
-  enter: (dir: number) => ({ x: dir > 0 ? 300 : -300, opacity: 0 }),
+  enter: (dir: number) => ({ x: dir > 0 ? 320 : -320, opacity: 0 }),
   center: { x: 0, opacity: 1 },
-  exit: (dir: number) => ({ x: dir > 0 ? -300 : 300, opacity: 0 }),
+  exit: (dir: number) => ({ x: dir > 0 ? -320 : 320, opacity: 0 }),
+};
+
+const getDefaultDaysForFrequency = (freq: number) => {
+  if (freq === 3) return ["Monday", "Wednesday", "Friday"];
+  if (freq === 5) return ["Monday", "Tuesday", "Thursday", "Friday", "Saturday"];
+  return ["Monday", "Tuesday", "Wednesday", "Friday", "Saturday", "Sunday"];
 };
 
 export default function OnboardingPage() {
@@ -44,15 +53,12 @@ export default function OnboardingPage() {
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
   const [validationError, setValidationError] = useState("");
+  const [startingFlow, setStartingFlow] = useState(false);
 
-  // Redirect to dashboard if already onboarded
   useEffect(() => {
-    if (isOnboarded) {
-      router.replace("/dashboard");
-    }
+    if (isOnboarded) router.replace("/dashboard");
   }, [isOnboarded, router]);
 
-  // Form state — pre-fill name from Google/Apple login
   const [name, setName] = useState(user?.displayName || "");
   const [age, setAge] = useState("");
   const [gender, setGender] = useState<"male" | "female" | "other">("male");
@@ -64,79 +70,112 @@ export default function OnboardingPage() {
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [targetAreas, setTargetAreas] = useState<TargetArea[]>([]);
   const [timeAvailability, setTimeAvailability] = useState(30);
-  const [weeklyFrequency, setWeeklyFrequency] = useState(4);
+  const [weeklyFrequency, setWeeklyFrequency] = useState<3 | 5 | 6>(5);
+  const [selectedWorkoutDays, setSelectedWorkoutDays] = useState<string[]>(getDefaultDaysForFrequency(5));
   const [dietaryPref, setDietaryPref] = useState<DietaryPreference>("none");
   const [goalType, setGoalType] = useState<"lose_weight" | "gain_muscle" | "maintain">("lose_weight");
   const [targetWeight, setTargetWeight] = useState("");
-  const [timelineStart, setTimelineStart] = useState(new Date().toISOString().split("T")[0]);
-  const [timelineEnd, setTimelineEnd] = useState("");
-  const [planFrequency, setPlanFrequency] = useState(5);
+  const timelineStart = new Date().toISOString().split("T")[0];
 
-  // Validate current step before proceeding
+  const estimatedEndDate = useMemo(() => {
+    const currentWeight = parseInt(weight) || 70;
+    const goalWeight = parseInt(targetWeight) || currentWeight;
+    return calculateEstimatedEndDate(currentWeight, goalWeight, goalType, weeklyFrequency, new Date(timelineStart));
+  }, [weight, targetWeight, goalType, weeklyFrequency, timelineStart]);
+
+  const estimatedWeeks = useMemo(() => {
+    const days = Math.max(1, Math.ceil((new Date(estimatedEndDate).getTime() - new Date(timelineStart).getTime()) / (1000 * 60 * 60 * 24)));
+    return Math.ceil(days / 7);
+  }, [estimatedEndDate, timelineStart]);
+
   const validateStep = (): boolean => {
     setValidationError("");
     switch (step) {
-      case 0: // Welcome — no validation
-        return true;
-      case 1: // Basic Info
+      case 1:
         if (!name.trim()) { setValidationError("Please enter your name."); return false; }
         if (!age || parseInt(age) < 10 || parseInt(age) > 120) { setValidationError("Please enter a valid age."); return false; }
         if (!height || parseInt(height) < 50 || parseInt(height) > 300) { setValidationError("Please enter a valid height."); return false; }
         if (!weight || parseInt(weight) < 20 || parseInt(weight) > 500) { setValidationError("Please enter a valid weight."); return false; }
         return true;
-      case 2: // Fitness Goal — always has a default
+      case 5:
+        if (equipment.length === 0) { setValidationError("Please select at least one equipment option."); return false; }
         return true;
-      case 3: // Experience — always has a default
+      case 6:
+        if (targetAreas.length === 0) { setValidationError("Please select at least one target area."); return false; }
         return true;
-      case 4: // Workout Pref — always has a default
+      case 7:
+        if (selectedWorkoutDays.length !== weeklyFrequency) {
+          setValidationError(`Please select exactly ${weeklyFrequency} workout days.`);
+          return false;
+        }
         return true;
-      case 5: // Equipment — must select at least 1
-        if (equipment.length === 0) { setValidationError("Please select at least one equipment option to continue."); return false; }
-        return true;
-      case 6: // Target Areas — must select at least 1
-        if (targetAreas.length === 0) { setValidationError("Please select at least one target area to continue."); return false; }
-        return true;
-      case 7: // Schedule — always has defaults
-        return true;
-      case 8: // Diet — always has a default
-        return true;
-      case 9: // Goal Type — always has a default
-        return true;
-      case 10: // Target Weight
-        if (!targetWeight || parseInt(targetWeight) < 20 || parseInt(targetWeight) > 500) { setValidationError("Please enter a valid target weight."); return false; }
-        return true;
-      case 11: // Timeline
-        if (!timelineEnd) { setValidationError("Please select an end date for your goal."); return false; }
-        if (new Date(timelineEnd) <= new Date(timelineStart)) { setValidationError("End date must be after start date."); return false; }
+      case 10:
+        if (!targetWeight || parseInt(targetWeight) < 20 || parseInt(targetWeight) > 500) {
+          setValidationError("Please enter a valid target weight.");
+          return false;
+        }
         return true;
       default:
         return true;
     }
   };
 
+  const syncDaysToFrequency = (freq: 3 | 5 | 6) => {
+    setWeeklyFrequency(freq);
+    setValidationError("");
+    setSelectedWorkoutDays((prev) => {
+      const defaults = getDefaultDaysForFrequency(freq);
+      const unique = prev.filter((day) => weekDays.includes(day));
+      const merged = [...unique, ...defaults.filter((day) => !unique.includes(day))];
+      return merged.slice(0, freq);
+    });
+  };
+
+  const toggleWorkoutDay = (day: string) => {
+    setValidationError("");
+    setSelectedWorkoutDays((prev) => {
+      if (prev.includes(day)) return prev.filter((d) => d !== day);
+      if (prev.length >= weeklyFrequency) return prev;
+      return [...prev, day];
+    });
+  };
+
   const next = () => {
     if (!validateStep()) return;
+
+    if (step === 0) {
+      setStartingFlow(true);
+      setTimeout(() => {
+        setStartingFlow(false);
+        setDir(1);
+        setStep(1);
+      }, 950);
+      return;
+    }
+
     setDir(1);
     setStep((s) => Math.min(s + 1, steps.length - 1));
   };
-  const prev = () => { setValidationError(""); setDir(-1); setStep((s) => Math.max(s - 1, 0)); };
 
-  const toggleEquipment = (e: Equipment) => {
+  const prev = () => {
     setValidationError("");
-    setEquipment((prev) =>
-      prev.includes(e) ? prev.filter((x) => x !== e) : [...prev, e]
-    );
+    setDir(-1);
+    setStep((s) => Math.max(s - 1, 0));
   };
 
-  const toggleTarget = (t: TargetArea) => {
+  const toggleEquipment = (value: Equipment) => {
     setValidationError("");
-    setTargetAreas((prev) =>
-      prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]
-    );
+    setEquipment((prev) => (prev.includes(value) ? prev.filter((x) => x !== value) : [...prev, value]));
+  };
+
+  const toggleTarget = (value: TargetArea) => {
+    setValidationError("");
+    setTargetAreas((prev) => (prev.includes(value) ? prev.filter((x) => x !== value) : [...prev, value]));
   };
 
   const handleComplete = () => {
     if (!validateStep()) return;
+
     const profile: UserProfile = {
       name: name.trim(),
       age: parseInt(age),
@@ -149,31 +188,50 @@ export default function OnboardingPage() {
       equipment,
       targetAreas,
       timeAvailability,
-      weeklyFrequency: planFrequency,
+      weeklyFrequency,
+      selectedWorkoutDays,
       dietaryPreference: dietaryPref,
       targetWeight: parseInt(targetWeight) || parseInt(weight),
-      goalTimeline: { start: timelineStart, end: timelineEnd },
+      goalTimeline: { start: timelineStart, end: estimatedEndDate },
       goalType,
     };
+
     setProfile(profile);
     setTimeout(() => {
       generatePlan();
       router.push("/dashboard");
-    }, 100);
+    }, 120);
   };
 
   const isLastStep = step === steps.length - 1;
 
   return (
-    <div className="min-h-screen bg-surface flex flex-col">
+    <div className="min-h-screen bg-surface flex flex-col relative overflow-hidden">
       <div className="ambient-glow" />
 
-      {/* Progress bar */}
+      <AnimatePresence>
+        {startingFlow && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 z-30 bg-surface/90 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ x: "-25vw", y: "40vh", rotate: 0 }}
+              animate={{ x: "105vw", y: "42vh", rotate: -6 }}
+              transition={{ duration: 0.9, ease: "easeInOut" }}
+              className="absolute w-20 h-20 rounded-2xl bg-gradient-brand p-1 shadow-glow-lg"
+            >
+              <Image src="/jefit-logo.png" alt="Runner" width={80} height={80} className="object-cover rounded-xl" />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="relative z-10 px-6 pt-6">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs text-white/40 font-medium">
-            Step {step + 1} of {steps.length}
-          </span>
+          <span className="text-xs text-white/40 font-medium">Step {step + 1} of {steps.length}</span>
           <span className="text-xs text-white/40 font-medium">{steps[step]}</span>
         </div>
         <div className="h-1 bg-white/[0.06] rounded-full overflow-hidden">
@@ -185,7 +243,6 @@ export default function OnboardingPage() {
         </div>
       </div>
 
-      {/* Step content */}
       <div className="flex-1 relative z-10 px-6 py-8 overflow-hidden">
         <AnimatePresence mode="wait" custom={dir}>
           <motion.div
@@ -200,20 +257,18 @@ export default function OnboardingPage() {
           >
             {step === 0 && (
               <div className="flex flex-col items-center text-center pt-12">
-                <div className="w-24 h-24 rounded-full bg-gradient-brand flex items-center justify-center mb-8 shadow-glow overflow-hidden">
+                <motion.div
+                  animate={{ y: [0, -4, 0], rotate: [0, -3, 0, 3, 0] }}
+                  transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                  className="w-24 h-24 rounded-full bg-gradient-brand flex items-center justify-center mb-8 shadow-glow overflow-hidden"
+                >
                   <Image src="/jefit-logo.png" alt="JEFIT" width={96} height={96} className="object-cover" />
-                </div>
-                <h1 className="text-4xl font-bold text-white mb-4 tracking-tight">
-                  {user?.displayName ? (
-                    <>Hello {user.displayName.split(' ')[0]}! 👋</>
-                  ) : (
-                    <>Welcome to <span className="gradient-text">JEFIT</span></>
-                  )}
-                </h1>
+                </motion.div>
+                <h1 className="text-4xl font-bold text-white mb-4 tracking-tight">Hello 👋🙂</h1>
                 <p className="text-white/50 text-lg max-w-sm leading-relaxed">
                   {user?.displayName
-                    ? "Let's build your perfect workout plan in just a few steps."
-                    : "Your personal AI-powered fitness companion. Let's build your perfect workout plan in just a few steps."}
+                    ? `${user.displayName.split(" ")[0]}, let’s design your premium fitness path in a few steps.`
+                    : "Let’s design your premium fitness path in a few steps."}
                 </p>
               </div>
             )}
@@ -392,17 +447,17 @@ export default function OnboardingPage() {
                     { value: "legs", label: "Legs", icon: "🦵" },
                     { value: "arms", label: "Arms", icon: "🦾" },
                     { value: "core", label: "Core", icon: "🎯" },
-                  ] as const).map((t) => (
+                  ] as const).map((target) => (
                     <button
-                      key={t.value}
-                      onClick={() => toggleTarget(t.value)}
-                      className={`p-4 rounded-2xl border text-center transition-all duration-300 ${targetAreas.includes(t.value)
+                      key={target.value}
+                      onClick={() => toggleTarget(target.value)}
+                      className={`p-4 rounded-2xl border text-center transition-all duration-300 ${targetAreas.includes(target.value)
                         ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
                         : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
                         }`}
                     >
-                      <div className="text-3xl mb-2">{t.icon}</div>
-                      <div className="font-medium text-white text-sm">{t.label}</div>
+                      <div className="text-3xl mb-2">{target.icon}</div>
+                      <div className="font-medium text-white text-sm">{target.label}</div>
                     </button>
                   ))}
                 </div>
@@ -411,44 +466,72 @@ export default function OnboardingPage() {
 
             {step === 7 && (
               <div>
-                <h2 className="text-3xl font-bold text-white mb-2">Your Schedule</h2>
-                <p className="text-white/40 mb-8">How much time can you dedicate?</p>
+                <h2 className="text-3xl font-bold text-white mb-2">Your Weekly Schedule</h2>
+                <p className="text-white/40 mb-8">Choose your training intensity and exact workout days</p>
 
-                <div className="mb-8">
-                  <label className="text-sm text-white/60 mb-4 block">Time per workout</label>
+                <div className="mb-7">
+                  <label className="text-sm text-white/60 mb-3 block">Time per workout</label>
                   <div className="grid grid-cols-4 gap-3">
-                    {[15, 30, 45, 60].map((t) => (
+                    {[15, 30, 45, 60].map((minutes) => (
                       <button
-                        key={t}
-                        onClick={() => setTimeAvailability(t)}
-                        className={`py-4 rounded-2xl border text-center transition-all duration-300 ${timeAvailability === t
+                        key={minutes}
+                        onClick={() => setTimeAvailability(minutes)}
+                        className={`py-4 rounded-2xl border text-center transition-all duration-300 ${timeAvailability === minutes
                           ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
                           : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
                           }`}
                       >
-                        <div className="text-xl font-bold text-white">{t}</div>
+                        <div className="text-xl font-bold text-white">{minutes}</div>
                         <div className="text-xs text-white/40">min</div>
                       </button>
                     ))}
                   </div>
                 </div>
 
-                <div>
-                  <label className="text-sm text-white/60 mb-4 block">Workouts per week</label>
-                  <div className="grid grid-cols-4 gap-3">
-                    {[3, 4, 5, 6].map((d) => (
+                <div className="mb-7">
+                  <label className="text-sm text-white/60 mb-3 block">Workout frequency</label>
+                  <div className="grid grid-cols-3 gap-3">
+                    {[3, 5, 6].map((days) => (
                       <button
-                        key={d}
-                        onClick={() => setWeeklyFrequency(d)}
-                        className={`py-4 rounded-2xl border text-center transition-all duration-300 ${weeklyFrequency === d
+                        key={days}
+                        onClick={() => syncDaysToFrequency(days as 3 | 5 | 6)}
+                        className={`py-4 rounded-2xl border text-center transition-all duration-300 ${weeklyFrequency === days
                           ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
                           : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
                           }`}
                       >
-                        <div className="text-xl font-bold text-white">{d}</div>
-                        <div className="text-xs text-white/40">days</div>
+                        <div className="text-xl font-bold text-white">{days}</div>
+                        <div className="text-xs text-white/40">days/week</div>
+                        <div className="text-[10px] text-white/30 mt-1">
+                          {days === 3 ? "Steady" : days === 5 ? "Moderate" : "Intense"}
+                        </div>
                       </button>
                     ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <label className="text-sm text-white/60">Choose workout days</label>
+                    <span className="text-xs text-white/40">{selectedWorkoutDays.length}/{weeklyFrequency}</span>
+                  </div>
+                  <div className="grid grid-cols-7 gap-2">
+                    {weekDays.map((day) => {
+                      const active = selectedWorkoutDays.includes(day);
+                      return (
+                        <button
+                          key={day}
+                          onClick={() => toggleWorkoutDay(day)}
+                          className={`py-3 rounded-xl border text-center transition-all duration-300 ${active
+                            ? "border-brand-500/60 bg-brand-500/15 text-brand-300"
+                            : "border-white/[0.08] bg-white/[0.03] text-white/50"
+                            }`}
+                        >
+                          <div className="text-[10px] font-semibold">{day.slice(0, 3)}</div>
+                          <div className="text-[9px] mt-1">{active ? "Train" : "Rest"}</div>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -457,27 +540,27 @@ export default function OnboardingPage() {
             {step === 8 && (
               <div>
                 <h2 className="text-3xl font-bold text-white mb-2">Dietary Preference</h2>
-                <p className="text-white/40 mb-8">Optional - helps us personalize tips</p>
+                <p className="text-white/40 mb-8">Optional — helps us personalize guidance</p>
                 <div className="space-y-3">
                   {([
                     { value: "non_veg", label: "Non-Vegetarian", icon: "🍖", desc: "Includes all food types" },
                     { value: "veg", label: "Vegetarian", icon: "🥗", desc: "No meat or fish" },
                     { value: "vegan", label: "Vegan", icon: "🌱", desc: "No animal products" },
-                    { value: "none", label: "Skip", icon: "⏭️", desc: "I'll decide later" },
-                  ] as const).map((d) => (
+                    { value: "none", label: "Skip", icon: "⏭️", desc: "I&apos;ll decide later" },
+                  ] as const).map((diet) => (
                     <button
-                      key={d.value}
-                      onClick={() => setDietaryPref(d.value)}
-                      className={`w-full text-left p-4 rounded-2xl border transition-all duration-300 ${dietaryPref === d.value
+                      key={diet.value}
+                      onClick={() => setDietaryPref(diet.value)}
+                      className={`w-full text-left p-4 rounded-2xl border transition-all duration-300 ${dietaryPref === diet.value
                         ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
                         : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
                         }`}
                     >
                       <div className="flex items-center gap-4">
-                        <span className="text-2xl">{d.icon}</span>
+                        <span className="text-2xl">{diet.icon}</span>
                         <div>
-                          <div className="font-semibold text-white">{d.label}</div>
-                          <div className="text-sm text-white/40">{d.desc}</div>
+                          <div className="font-semibold text-white">{diet.label}</div>
+                          <div className="text-sm text-white/40">{diet.desc}</div>
                         </div>
                       </div>
                     </button>
@@ -486,33 +569,29 @@ export default function OnboardingPage() {
               </div>
             )}
 
-            {/* NEW PREMIUM STEPS */}
             {step === 9 && (
               <div>
-                <h2 className="text-3xl font-bold text-white mb-2">What&apos;s Your Goal?</h2>
-                <p className="text-white/40 mb-8">This helps us build your progress curve</p>
+                <h2 className="text-3xl font-bold text-white mb-2">What&apos;s your goal?</h2>
+                <p className="text-white/40 mb-8">We use this to predict your completion timeline</p>
                 <div className="space-y-4">
                   {([
-                    { value: "lose_weight" as const, label: "Lose Weight", icon: "🔥", desc: "Burn fat and get lean", gradient: "from-orange-500 to-red-500" },
-                    { value: "gain_muscle" as const, label: "Gain Muscle", icon: "💪", desc: "Build strength and mass", gradient: "from-blue-500 to-purple-500" },
-                    { value: "maintain" as const, label: "Maintain", icon: "⚖️", desc: "Stay at current weight", gradient: "from-green-500 to-emerald-500" },
-                  ]).map((g) => (
+                    { value: "lose_weight" as const, label: "Lose Weight", icon: "🔥", desc: "Burn fat with a progressive pace" },
+                    { value: "gain_muscle" as const, label: "Gain Muscle", icon: "💪", desc: "Build strength and lean mass" },
+                    { value: "maintain" as const, label: "Maintain", icon: "⚖️", desc: "Keep steady and consistent" },
+                  ]).map((goal) => (
                     <button
-                      key={g.value}
-                      onClick={() => setGoalType(g.value)}
-                      className={`w-full text-left p-5 rounded-2xl border transition-all duration-300 relative overflow-hidden ${goalType === g.value
-                          ? "border-brand-500/50 bg-brand-500/10"
-                          : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
+                      key={goal.value}
+                      onClick={() => setGoalType(goal.value)}
+                      className={`w-full text-left p-5 rounded-2xl border transition-all duration-300 ${goalType === goal.value
+                        ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
+                        : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
                         }`}
                     >
-                      {goalType === g.value && (
-                        <div className={`absolute top-0 right-0 w-28 h-28 bg-gradient-to-br ${g.gradient} rounded-full blur-3xl opacity-20 -translate-y-1/2 translate-x-1/2`} />
-                      )}
-                      <div className="flex items-center gap-4 relative z-10">
-                        <div className="text-3xl">{g.icon}</div>
+                      <div className="flex items-center gap-4">
+                        <div className="text-3xl">{goal.icon}</div>
                         <div>
-                          <div className="font-bold text-white text-lg">{g.label}</div>
-                          <div className="text-sm text-white/40">{g.desc}</div>
+                          <div className="font-bold text-white text-lg">{goal.label}</div>
+                          <div className="text-sm text-white/40">{goal.desc}</div>
                         </div>
                       </div>
                     </button>
@@ -524,7 +603,7 @@ export default function OnboardingPage() {
             {step === 10 && (
               <div>
                 <h2 className="text-3xl font-bold text-white mb-2">Target Weight</h2>
-                <p className="text-white/40 mb-8">Set your goal weight</p>
+                <p className="text-white/40 mb-8">Set the weight you want to reach</p>
                 <div className="glass-card p-6 mb-6">
                   <div className="flex items-center justify-between mb-4">
                     <div>
@@ -553,7 +632,7 @@ export default function OnboardingPage() {
                           ? `You need to lose ${parseInt(weight) - parseInt(targetWeight)} kg`
                           : parseInt(targetWeight) > parseInt(weight)
                             ? `You need to gain ${parseInt(targetWeight) - parseInt(weight)} kg`
-                            : "You're already at your target! 🎉"}
+                            : "You&apos;re already at your target 🎉"}
                       </p>
                     </div>
                   )}
@@ -563,49 +642,52 @@ export default function OnboardingPage() {
 
             {step === 11 && (
               <div>
-                <h2 className="text-3xl font-bold text-white mb-2">Your Timeline</h2>
-                <p className="text-white/40 mb-8">When do you want to reach your goal?</p>
+                <h2 className="text-3xl font-bold text-white mb-2">Estimated completion date</h2>
+                <p className="text-white/40 mb-8">Your timeline is auto-calculated from goal + target + frequency</p>
 
-                <div className="space-y-4 mb-8">
-                  <div className="glass-card p-5">
-                    <p className="text-sm text-white/40 mb-2">Start Date</p>
-                    <input
-                      type="date"
-                      value={timelineStart}
-                      onChange={(e) => setTimelineStart(e.target.value)}
-                      className="w-full bg-transparent text-white text-lg font-semibold outline-none"
-                    />
-                  </div>
-                  <div className="glass-card p-5">
-                    <p className="text-sm text-white/40 mb-2">End Date</p>
-                    <input
-                      type="date"
-                      value={timelineEnd}
-                      onChange={(e) => setTimelineEnd(e.target.value)}
-                      className="w-full bg-transparent text-white text-lg font-semibold outline-none"
-                    />
+                <div className="glass-card p-5 mb-4">
+                  <p className="text-xs text-white/40 mb-2">Goal Window</p>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-[11px] text-white/40">Start</p>
+                      <p className="font-semibold text-white">{new Date(timelineStart).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" })}</p>
+                    </div>
+                    <div className="text-white/30">→</div>
+                    <div className="text-right">
+                      <p className="text-[11px] text-white/40">Estimated end</p>
+                      <p className="font-semibold gradient-text">{new Date(estimatedEndDate).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" })}</p>
+                    </div>
                   </div>
                 </div>
 
-                <div>
-                  <p className="text-sm font-semibold text-white mb-3">Workout Frequency</p>
-                  <div className="grid grid-cols-3 gap-3">
-                    {[3, 5, 6].map((d) => (
-                      <button
-                        key={d}
-                        onClick={() => setPlanFrequency(d)}
-                        className={`py-5 rounded-2xl border text-center transition-all duration-300 relative overflow-hidden ${planFrequency === d
-                            ? "border-brand-500/50 bg-brand-500/10"
-                            : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
-                          }`}
-                      >
-                        <div className="text-2xl font-bold text-white">{d}</div>
-                        <div className="text-xs text-white/40 mt-1">days/week</div>
-                        <div className="text-[10px] text-white/25 mt-0.5">
-                          {d === 3 ? "Steady" : d === 5 ? "Moderate" : "Intense"}
-                        </div>
-                      </button>
-                    ))}
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <div className="glass-card p-4">
+                    <p className="text-[11px] text-white/40">Intensity</p>
+                    <p className="text-lg font-bold text-white">{weeklyFrequency} days/week</p>
+                  </div>
+                  <div className="glass-card p-4">
+                    <p className="text-[11px] text-white/40">Estimated timeline</p>
+                    <p className="text-lg font-bold text-white">{estimatedWeeks} weeks</p>
+                  </div>
+                </div>
+
+                <div className="glass-card p-5">
+                  <p className="text-xs text-white/40 mb-2">Selected training days</p>
+                  <div className="flex flex-wrap gap-2">
+                    {weekDays.map((day) => {
+                      const active = selectedWorkoutDays.includes(day);
+                      return (
+                        <span
+                          key={day}
+                          className={`px-3 py-1.5 rounded-full text-xs border ${active
+                            ? "bg-brand-500/15 border-brand-500/30 text-brand-300"
+                            : "bg-white/[0.03] border-white/[0.08] text-white/35"
+                            }`}
+                        >
+                          {day.slice(0, 3)}
+                        </span>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -614,30 +696,21 @@ export default function OnboardingPage() {
         </AnimatePresence>
       </div>
 
-      {/* Validation error */}
       {validationError && (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="relative z-10 px-6 pb-3"
-        >
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative z-10 px-6 pb-3">
           <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm text-center">
             {validationError}
           </div>
         </motion.div>
       )}
 
-      {/* Navigation buttons */}
       <div className="relative z-10 px-6 pb-8 flex gap-3">
         {step > 0 && (
           <button onClick={prev} className="btn-secondary flex-shrink-0 !px-6">
             Back
           </button>
         )}
-        <button
-          onClick={isLastStep ? handleComplete : next}
-          className="btn-primary flex-1"
-        >
+        <button onClick={isLastStep ? handleComplete : next} className="btn-primary flex-1" disabled={startingFlow}>
           {step === 0 ? "Get Started" : isLastStep ? "Create My Plan" : "Continue"}
         </button>
       </div>

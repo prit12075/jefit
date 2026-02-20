@@ -248,8 +248,8 @@ export default function ProfilePage() {
             <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-brand rounded-full blur-3xl opacity-20 -translate-y-1/2 translate-x-1/2" />
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-brand flex items-center justify-center text-lg">
-                  👑
+                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-500/20 to-amber-500/20 flex items-center justify-center flex-shrink-0">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z" /></svg>
                 </div>
                 <div>
                   <h3 className="font-semibold text-white">Premium Plan</h3>
@@ -268,28 +268,46 @@ export default function ProfilePage() {
 
           {/* Settings/Actions */}
           <motion.div variants={fadeUp} className="glass-card mb-4 overflow-hidden">
-            {[
-              { icon: "🔔", label: "Notifications", desc: "Manage reminders", href: "/settings/notifications" },
-              { icon: "🎯", label: "Goals", desc: "Update fitness goals", href: "/settings/goals" },
-              { icon: "📏", label: "Units", desc: "Metric (kg, cm)", href: "/settings/units" },
-              { icon: "🌙", label: "Appearance", desc: "Dark mode", href: "/settings/appearance" },
-            ].map((item, i) => (
-              <button
-                key={item.label}
-                onClick={() => router.push(item.href)}
-                className={`w-full flex items-center gap-4 p-4 hover:bg-white/[0.03] transition-all ${i < 3 ? "border-b border-white/[0.04]" : ""
-                  }`}
-              >
-                <div className="w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center text-lg">
-                  {item.icon}
-                </div>
-                <div className="flex-1 text-left">
-                  <p className="text-sm font-medium text-white">{item.label}</p>
-                  <p className="text-xs text-white/30">{item.desc}</p>
-                </div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
-              </button>
-            ))}
+            <button onClick={() => router.push("/settings/notifications")} className="w-full flex items-center gap-4 p-4 hover:bg-white/[0.03] transition-all border-b border-white/[0.04]">
+              <div className="w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0090ff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 01-3.46 0" /></svg>
+              </div>
+              <div className="flex-1 text-left">
+                <p className="text-sm font-medium text-white">Notifications</p>
+                <p className="text-xs text-white/30">Manage reminders</p>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+            </button>
+            <button onClick={() => router.push("/settings/goals")} className="w-full flex items-center gap-4 p-4 hover:bg-white/[0.03] transition-all border-b border-white/[0.04]">
+              <div className="w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></svg>
+              </div>
+              <div className="flex-1 text-left">
+                <p className="text-sm font-medium text-white">Goals</p>
+                <p className="text-xs text-white/30">Update fitness goals</p>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+            </button>
+            <button onClick={() => router.push("/settings/units")} className="w-full flex items-center gap-4 p-4 hover:bg-white/[0.03] transition-all border-b border-white/[0.04]">
+              <div className="w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a855f7" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2v20" /><path d="M17 7l-5-5-5 5" /></svg>
+              </div>
+              <div className="flex-1 text-left">
+                <p className="text-sm font-medium text-white">Units</p>
+                <p className="text-xs text-white/30">Metric (kg, cm)</p>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+            </button>
+            <button onClick={() => router.push("/settings/appearance")} className="w-full flex items-center gap-4 p-4 hover:bg-white/[0.03] transition-all">
+              <div className="w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" /></svg>
+              </div>
+              <div className="flex-1 text-left">
+                <p className="text-sm font-medium text-white">Appearance</p>
+                <p className="text-xs text-white/30">Dark mode</p>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+            </button>
           </motion.div>
 
           {/* Logout */}

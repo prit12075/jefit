@@ -4,6 +4,7 @@ import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import BottomNav from "@/components/BottomNav";
 import CalendarTracker from "@/components/CalendarTracker";
+import ProgressProjectionChart from "@/components/ProgressProjectionChart";
 import { DashboardSkeleton } from "@/components/ui/Skeleton";
 import { motion } from "framer-motion";
 import Link from "next/link";
@@ -80,9 +81,9 @@ export default function DashboardPage() {
                 </div>
               )}
               <div>
-                <p className="text-white/40 text-sm font-medium">{greeting()}</p>
+                <p className="text-white/40 text-sm font-medium">{greeting()} 👋🙂</p>
                 <h1 className="text-2xl font-bold text-white">
-                  {user.displayName || profile.name} <span className="text-xl">👋</span>
+                  {user.displayName || profile.name}
                 </h1>
               </div>
             </div>
@@ -104,7 +105,7 @@ export default function DashboardPage() {
                   className="w-16 h-16 rounded-2xl bg-gradient-fire flex items-center justify-center text-3xl"
                   style={{ boxShadow: "0 0 24px rgba(249,115,22,0.4)" }}
                 >
-                  🔥
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2c0 4-4 6-4 10a4 4 0 008 0c0-4-4-6-4-10z" fill="rgba(255,255,255,0.2)" /><path d="M12 22v-2" /></svg>
                 </motion.div>
               </div>
               <div className="flex gap-6">
@@ -172,6 +173,20 @@ export default function DashboardPage() {
             <h2 className="section-title mb-4">Activity Calendar</h2>
             <CalendarTracker progressHistory={stats.progressHistory} currentStreak={stats.currentStreak} />
           </motion.div>
+
+          {/* Predicted vs Actual */}
+          {profile.goalTimeline && profile.targetWeight && (
+            <motion.div variants={fadeUp} className="glass-card p-5 mb-6">
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="font-semibold text-white">Predicted vs Actual</h2>
+                <span className="text-[10px] px-2 py-1 rounded-full bg-brand-500/15 text-brand-300">
+                  {profile.weeklyFrequency} days/week
+                </span>
+              </div>
+              <p className="text-xs text-white/35 mb-3">Your AI projection updates as actual check-ins come in.</p>
+              <ProgressProjectionChart profile={profile} progressHistory={stats.progressHistory} compact />
+            </motion.div>
+          )}
 
           {/* Quick Actions */}
           <motion.div variants={fadeUp} className="mb-6">

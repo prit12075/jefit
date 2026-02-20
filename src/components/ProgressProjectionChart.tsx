@@ -1,0 +1,78 @@
+"use client";
+
+import { ProgressEntry, UserProfile } from "@/types";
+import { buildProjectionData } from "@/lib/progressPrediction";
+import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from "recharts";
+
+interface ProgressProjectionChartProps {
+  profile: UserProfile;
+  progressHistory: ProgressEntry[];
+  compact?: boolean;
+}
+
+export default function ProgressProjectionChart({
+  profile,
+  progressHistory,
+  compact = false,
+}: ProgressProjectionChartProps) {
+  const data = buildProjectionData(profile, progressHistory, compact ? 7 : 12);
+
+  return (
+    <div className={compact ? "h-36" : "h-64"}>
+      <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={data} margin={{ top: 8, right: 6, left: -18, bottom: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+          <XAxis
+            dataKey="date"
+            tick={{ fill: "rgba(255,255,255,0.3)", fontSize: compact ? 9 : 10 }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <YAxis
+            domain={["auto", "auto"]}
+            tick={{ fill: "rgba(255,255,255,0.3)", fontSize: compact ? 9 : 10 }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <Tooltip
+            contentStyle={{
+              borderRadius: 12,
+              border: "1px solid rgba(255,255,255,0.1)",
+              background: "rgba(10,10,20,0.95)",
+              backdropFilter: "blur(12px)",
+            }}
+            labelStyle={{ color: "rgba(255,255,255,0.6)", fontSize: 12 }}
+          />
+          <Line
+            type="monotone"
+            dataKey="expected"
+            name="expected"
+            stroke="#0090ff"
+            strokeWidth={compact ? 2 : 3}
+            dot={compact ? false : { r: 2, fill: "#0090ff" }}
+            activeDot={{ r: compact ? 3 : 5, stroke: "#fff", strokeWidth: 1 }}
+            isAnimationActive
+          />
+          <Line
+            type="monotone"
+            dataKey="actual"
+            name="actual"
+            stroke="#a855f7"
+            strokeWidth={compact ? 2 : 3}
+            dot={compact ? false : { r: 2, fill: "#a855f7" }}
+            connectNulls
+            isAnimationActive
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}

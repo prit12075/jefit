@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { categoryInfo } from "@/data/exercises";
+import ExerciseIllustration from "@/components/ExerciseIllustration";
 
 export default function WorkoutSessionPage() {
   const { profile, weeklyPlan, generatePlan, markExerciseComplete, addProgressEntry } = useApp();
@@ -156,9 +157,12 @@ export default function WorkoutSessionPage() {
             <div className="glass-card p-4 mb-8 max-w-sm mx-auto text-left max-h-60 overflow-y-auto">
               {todayExercises.map((pe, i) => (
                 <div key={i} className="flex items-center gap-3 py-2.5 border-b border-white/[0.04] last:border-0">
-                  <div className="w-8 h-8 rounded-lg bg-white/[0.05] flex items-center justify-center text-sm flex-shrink-0">
-                    {categoryInfo[pe.exercise.category]?.icon || "💪"}
-                  </div>
+                  <ExerciseIllustration
+                    exerciseId={pe.exercise.id}
+                    exerciseName={pe.exercise.name}
+                    category={pe.exercise.category}
+                    size={28}
+                  />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-white truncate">{pe.exercise.name}</p>
                     <p className="text-[10px] text-white/30">{pe.sets} x {pe.reps}</p>

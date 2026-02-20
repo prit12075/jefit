@@ -11,7 +11,11 @@ export interface UserProfile {
   targetAreas: TargetArea[];
   timeAvailability: number; // minutes
   weeklyFrequency: number; // days
+  selectedWorkoutDays?: string[]; // Monday..Sunday
   dietaryPreference: DietaryPreference;
+  targetWeight?: number; // kg
+  goalTimeline?: { start: string; end: string }; // ISO date strings
+  goalType?: "lose_weight" | "gain_muscle" | "maintain";
 }
 
 export type FitnessGoal =
