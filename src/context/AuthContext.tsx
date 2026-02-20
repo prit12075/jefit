@@ -81,28 +81,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.setItem(USER_KEY, JSON.stringify(oauthUser));
       setSessionToken();
     } else {
-      // No OAuth session — restore only if a valid local session exists
-      try {
-        const saved = localStorage.getItem(USER_KEY);
-        const sessionToken = sessionStorage.getItem(SESSION_KEY);
-        if (saved && sessionToken) {
-          const parsed = JSON.parse(saved) as AuthUser;
-          if (parsed.provider === "email") {
-            setUser(parsed);
-          } else {
-            localStorage.removeItem(USER_KEY);
-            clearSessionToken();
-            setUser(null);
-          }
-        } else if (saved || sessionToken) {
-          localStorage.removeItem(USER_KEY);
-          clearSessionToken();
-          setUser(null);
-        }
-      } catch {
-        localStorage.removeItem(USER_KEY);
-        clearSessionToken();
-      }
+      // No OAuth session — require explicit email login on every fresh page load.
+      // Account records remain in localStorage for credential verification.
+      clearSessionToken();
+      setUser(null);
     }
     setIsLoading(false);
   }, [session, status]);
