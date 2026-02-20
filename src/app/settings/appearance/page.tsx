@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useTheme } from "@/context/ThemeContext";
 import { useEffect, useState } from "react";
@@ -29,16 +29,50 @@ export default function AppearancePage() {
     const { theme, accentColor, setTheme, setAccentColor } = useTheme();
     const [haptic, setHaptic] = useState(true);
 
+    // Local preview state — changes here are live-previewed but not "saved" until Apply
+    const [previewTheme, setPreviewTheme] = useState<ThemeName>(theme);
+    const [previewAccent, setPreviewAccent] = useState<AccentColor>(accentColor);
+    const [hasChanges, setHasChanges] = useState(false);
+    const [showSaved, setShowSaved] = useState(false);
+
     useEffect(() => {
         const saved = JSON.parse(localStorage.getItem("jefit_appearance") || "{}");
         setHaptic(saved.haptic ?? true);
     }, []);
+
+    // Sync preview state when context changes (initial load)
+    useEffect(() => {
+        setPreviewTheme(theme);
+        setPreviewAccent(accentColor);
+    }, [theme, accentColor]);
+
+    // Live-preview theme changes
+    const handleThemePreview = (t: ThemeName) => {
+        setPreviewTheme(t);
+        setTheme(t); // Apply live preview
+        setHasChanges(t !== theme || previewAccent !== accentColor);
+        setHasChanges(true);
+    };
+
+    const handleAccentPreview = (a: AccentColor) => {
+        setPreviewAccent(a);
+        setAccentColor(a); // Apply live preview
+        setHasChanges(true);
+    };
 
     const toggleHaptic = () => {
         const saved = JSON.parse(localStorage.getItem("jefit_appearance") || "{}");
         const nextValue = !haptic;
         localStorage.setItem("jefit_appearance", JSON.stringify({ ...saved, haptic: nextValue }));
         setHaptic(nextValue);
+    };
+
+    const handleApply = () => {
+        // The ThemeContext already persists to localStorage when setTheme/setAccentColor are called,
+        // so we just need to mark as saved and show the toast
+        setHasChanges(false);
+        setShowSaved(true);
+        setTimeout(() => setShowSaved(false), 2200);
     };
 
     return (
@@ -63,11 +97,11 @@ export default function AppearancePage() {
                             {themes.map((t) => (
                                 <motion.button
                                     key={t.value}
-                                    onClick={() => setTheme(t.value)}
+                                    onClick={() => handleThemePreview(t.value)}
                                     whileTap={{ scale: 0.98 }}
-                                    className={`w-full p-4 rounded-2xl border flex items-center gap-4 text-left transition-all duration-300 ${theme === t.value
-                                            ? "border-brand-500/40 bg-brand-500/5"
-                                            : "border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04]"
+                                    className={`w-full p-4 rounded-2xl border flex items-center gap-4 text-left transition-all duration-300 ${previewTheme === t.value
+                                        ? "border-brand-500/40 bg-brand-500/5"
+                                        : "border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04]"
                                         }`}
                                 >
                                     <div className={`w-10 h-10 rounded-xl ${t.bg} border border-white/[0.1]`} />
@@ -75,9 +109,9 @@ export default function AppearancePage() {
                                         <p className="font-medium text-white text-sm">{t.label}</p>
                                         <p className="text-xs text-white/30">{t.preview}</p>
                                     </div>
-                                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${theme === t.value ? "border-brand-500 bg-brand-500" : "border-white/20"
+                                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${previewTheme === t.value ? "border-brand-500 bg-brand-500" : "border-white/20"
                                         }`}>
-                                        {theme === t.value && <div className="w-2 h-2 rounded-full bg-white" />}
+                                        {previewTheme === t.value && <div className="w-2 h-2 rounded-full bg-white" />}
                                     </div>
                                 </motion.button>
                             ))}
@@ -90,13 +124,13 @@ export default function AppearancePage() {
                             {accents.map((a) => (
                                 <motion.button
                                     key={a.value}
-                                    onClick={() => setAccentColor(a.value)}
+                                    onClick={() => handleAccentPreview(a.value)}
                                     whileTap={{ scale: 0.95 }}
                                     className="flex-1 flex flex-col items-center gap-2"
                                 >
-                                    <div className={`w-12 h-12 rounded-full ${a.tw} transition-all duration-300 ${accentColor === a.value ? "ring-2 ring-offset-2 ring-offset-surface scale-110" : ""
-                                        }`} style={accentColor === a.value ? { boxShadow: `0 0 20px ${a.color}60` } : {}} />
-                                    <span className={`text-[10px] font-medium ${accentColor === a.value ? "text-white" : "text-white/30"}`}>
+                                    <div className={`w-12 h-12 rounded-full ${a.tw} transition-all duration-300 ${previewAccent === a.value ? "ring-2 ring-offset-2 ring-offset-surface scale-110" : ""
+                                        }`} style={previewAccent === a.value ? { boxShadow: `0 0 20px ${a.color}60` } : {}} />
+                                    <span className={`text-[10px] font-medium ${previewAccent === a.value ? "text-white" : "text-white/30"}`}>
                                         {a.label}
                                     </span>
                                 </motion.button>
@@ -105,7 +139,7 @@ export default function AppearancePage() {
                     </motion.div>
 
                     {/* Haptic feedback */}
-                    <motion.div variants={fadeUp} className="glass-card p-5">
+                    <motion.div variants={fadeUp} className="glass-card p-5 mb-6">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm font-semibold text-white">Haptic Feedback</p>
@@ -120,8 +154,64 @@ export default function AppearancePage() {
                             </button>
                         </div>
                     </motion.div>
+
+                    {/* Apply Button */}
+                    <motion.div variants={fadeUp}>
+                        <motion.button
+                            whileTap={{ scale: 0.97 }}
+                            onClick={handleApply}
+                            className={`btn-primary w-full !py-4 flex items-center justify-center gap-2 text-base font-semibold transition-all duration-300 ${!hasChanges && !showSaved
+                                    ? "opacity-50 cursor-not-allowed"
+                                    : ""
+                                }`}
+                            disabled={!hasChanges && !showSaved}
+                        >
+                            {showSaved ? (
+                                <motion.div
+                                    initial={{ scale: 0.5, opacity: 0 }}
+                                    animate={{ scale: 1, opacity: 1 }}
+                                    className="flex items-center gap-2"
+                                >
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                    Settings Saved!
+                                </motion.div>
+                            ) : (
+                                <>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                                        <polyline points="17 21 17 13 7 13 7 21" />
+                                        <polyline points="7 3 7 8 15 8" />
+                                    </svg>
+                                    Apply Changes
+                                </>
+                            )}
+                        </motion.button>
+                    </motion.div>
                 </motion.div>
             </div>
+
+            {/* Success Toast */}
+            <AnimatePresence>
+                {showSaved && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 50, scale: 0.9 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 20, scale: 0.95 }}
+                        className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 px-6 py-3.5 rounded-2xl bg-green-500/15 border border-green-500/30 backdrop-blur-xl shadow-xl"
+                    >
+                        <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                            </div>
+                            <p className="text-sm font-medium text-green-400">Appearance settings applied successfully!</p>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }

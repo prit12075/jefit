@@ -11,6 +11,13 @@ interface Notification {
   type: "reminder" | "streak" | "achievement" | "missed";
 }
 
+const defaultSettings = {
+  workoutReminders: true,
+  restDayReminders: false,
+  achievementAlerts: true,
+  weeklyReport: true,
+};
+
 export default function NotificationManager() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
@@ -31,13 +38,15 @@ export default function NotificationManager() {
     const hours = now.getHours();
     const todayKey = now.toISOString().split("T")[0];
     const shownToday = localStorage.getItem("jefit_notif_shown_" + todayKey);
+    const storedSettings = localStorage.getItem("jefit_notif_settings");
+    const settings = storedSettings ? { ...defaultSettings, ...JSON.parse(storedSettings) } : defaultSettings;
 
     if (shownToday) return;
 
     const newNotifs: Notification[] = [];
 
     // Morning workout reminder
-    if (hours >= 7 && hours < 11) {
+    if (settings.workoutReminders && hours >= 7 && hours < 11) {
       newNotifs.push({
         id: "morning-reminder",
         title: "Time to train! 💪",
@@ -48,7 +57,7 @@ export default function NotificationManager() {
     }
 
     // Afternoon nudge
-    if (hours >= 14 && hours < 18) {
+    if (settings.workoutReminders && hours >= 14 && hours < 18) {
       newNotifs.push({
         id: "afternoon-reminder",
         title: "Don't forget your workout",
@@ -60,7 +69,7 @@ export default function NotificationManager() {
 
     // Streak reminder
     const statsStr = localStorage.getItem("jefit_stats");
-    if (statsStr) {
+    if (settings.achievementAlerts && statsStr) {
       try {
         const stats = JSON.parse(statsStr);
         if (stats.currentStreak >= 3) {
@@ -79,6 +88,8 @@ export default function NotificationManager() {
       setNotifications(newNotifs);
       localStorage.setItem("jefit_notif_shown_" + todayKey, "true");
     }
+
+    localStorage.setItem("jefit_notif_settings", JSON.stringify(settings));
   }, []);
 
   const visible = notifications.filter((n) => !dismissed.has(n.id));

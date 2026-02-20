@@ -138,12 +138,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Real Google OAuth login — force account selection every time
   const loginWithGoogle = async () => {
-    await nextAuthSignIn("google", { callbackUrl: "/onboarding" });
+    const callbackUrl = `${window.location.origin}/`;
+    await nextAuthSignIn("google", { callbackUrl });
   };
 
   // Real Apple OAuth login
   const loginWithApple = async () => {
-    await nextAuthSignIn("apple", { callbackUrl: "/onboarding" });
+    const callbackUrl = `${window.location.origin}/`;
+    await nextAuthSignIn("apple", { callbackUrl });
   };
 
   const forgotPassword = async (_email: string) => {
@@ -153,8 +155,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setUser(null);
     clearSessionToken();
-    // Clear ALL jefit data from localStorage
-    const keysToRemove = Object.keys(localStorage).filter(k => k.startsWith("jefit_"));
+    // Clear jefit data from localStorage but preserve appearance settings
+    const keysToRemove = Object.keys(localStorage).filter(k => k.startsWith("jefit_") && k !== "jefit_appearance");
     keysToRemove.forEach(k => localStorage.removeItem(k));
     // Sign out of NextAuth (clears OAuth session)
     nextAuthSignOut({ callbackUrl: "/auth" });

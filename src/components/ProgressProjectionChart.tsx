@@ -2,6 +2,7 @@
 
 import { ProgressEntry, UserProfile } from "@/types";
 import { buildProjectionData } from "@/lib/progressPrediction";
+import { useUnits } from "@/context/UnitsContext";
 import {
   ResponsiveContainer,
   LineChart,
@@ -23,7 +24,13 @@ export default function ProgressProjectionChart({
   progressHistory,
   compact = false,
 }: ProgressProjectionChartProps) {
-  const data = buildProjectionData(profile, progressHistory, compact ? 7 : 12);
+  const { convertWeight, weightUnit } = useUnits();
+  const rawData = buildProjectionData(profile, progressHistory, compact ? 7 : 12);
+  const data = rawData.map((point) => ({
+    ...point,
+    expected: Math.round(convertWeight(point.expected) * 10) / 10,
+    actual: typeof point.actual === "number" ? Math.round(convertWeight(point.actual) * 10) / 10 : null,
+  }));
 
   return (
     <div className={compact ? "h-36" : "h-64"}>
@@ -50,6 +57,7 @@ export default function ProgressProjectionChart({
               backdropFilter: "blur(12px)",
             }}
             labelStyle={{ color: "rgba(255,255,255,0.6)", fontSize: 12 }}
+            formatter={(value: number, name: string) => [`${value} ${weightUnit}`, name]}
           />
           <Line
             type="monotone"

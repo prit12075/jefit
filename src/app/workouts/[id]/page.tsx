@@ -75,6 +75,7 @@ export default function ExerciseDetailPage() {
                       exerciseName={exercise.name}
                       category={exercise.category}
                       size={56}
+                      videoUrl={exercise.videoUrl}
                     />
                   </div>
                   <p className="text-white/30 text-sm">Video placeholder</p>

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import Image from "next/image";
+import { Zap } from "lucide-react";
 import {
   UserProfile,
   FitnessGoal,
@@ -256,16 +257,38 @@ export default function OnboardingPage() {
       </AnimatePresence>
 
       <div className="relative z-10 px-6 pt-6">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs text-white/40 font-medium">Step {step + 1} of {steps.length}</span>
-          <span className="text-xs text-white/40 font-medium">{steps[step]}</span>
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-brand shadow-glow flex items-center justify-center text-white">
+              <Zap size={20} strokeWidth={2.2} />
+            </div>
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.45em] text-white/50">Elite Fit</p>
+              <p className="text-base font-semibold text-white">Intelligent Coaching Suite</p>
+            </div>
+          </div>
+          {step === 0 && (
+            <button
+              className="text-sm font-semibold text-white/50 hover:text-white transition-colors"
+              onClick={() => { setDir(1); setStep(1); }}
+            >
+              Skip
+            </button>
+          )}
         </div>
-        <div className="h-1 bg-white/[0.06] rounded-full overflow-hidden">
-          <motion.div
-            className="h-full bg-gradient-brand rounded-full"
-            animate={{ width: `${((step + 1) / steps.length) * 100}%` }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
-          />
+        <div className="rounded-3xl border border-white/[0.06] bg-white/[0.02] p-4 shadow-inner-glow">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] uppercase tracking-[0.4em] text-white/45">Step {step + 1} of {steps.length}</span>
+            <span className="text-xs font-semibold text-white/70">{steps[step]}</span>
+          </div>
+          <div className="h-1.5 bg-white/[0.08] rounded-full overflow-hidden">
+            <motion.div
+              className="h-full rounded-full"
+              style={{ background: "linear-gradient(90deg, #b54bff, #ff69da)" }}
+              animate={{ width: `${((step + 1) / steps.length) * 100}%` }}
+              transition={{ duration: 0.4, ease: "easeOut" }}
+            />
+          </div>
         </div>
       </div>
 
@@ -282,20 +305,42 @@ export default function OnboardingPage() {
             className="w-full"
           >
             {step === 0 && (
-              <div className="flex flex-col items-center text-center pt-12">
-                <motion.div
-                  animate={{ y: [0, -4, 0], rotate: [0, -3, 0, 3, 0] }}
-                  transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-                  className="w-24 h-24 rounded-full bg-gradient-brand flex items-center justify-center mb-8 shadow-glow overflow-hidden"
-                >
-                  <Image src="/jefit-logo.png" alt="JEFIT" width={96} height={96} className="object-cover" />
-                </motion.div>
-                <h1 className="text-4xl font-bold text-white mb-4 tracking-tight">Hello 👋🙂</h1>
-                <p className="text-white/50 text-lg max-w-sm leading-relaxed">
-                  {user?.displayName
-                    ? `${user.displayName.split(" ")[0]}, let’s design your premium fitness path in a few steps.`
-                    : "Let’s design your premium fitness path in a few steps."}
-                </p>
+              <div className="space-y-8 pt-6">
+                <div className="relative rounded-[32px] border border-white/[0.08] bg-gradient-to-b from-white/[0.06] via-white/[0.015] to-transparent p-6 shadow-card overflow-hidden">
+                  <div className="absolute inset-0" style={{ background: "radial-gradient(circle at 15% 10%, rgba(181,75,255,0.25), transparent 50%)" }} />
+                  <div className="absolute inset-0" style={{ background: "radial-gradient(circle at 90% 0%, rgba(255,105,218,0.2), transparent 50%)" }} />
+                  <div className="relative rounded-3xl overflow-hidden border border-white/[0.08] shadow-inner-glow">
+                    <Image src="/exercises/running.png" alt="Athlete sprinting" width={600} height={360} className="w-full object-cover" priority />
+                  </div>
+                  <div className="relative mt-6 text-left space-y-3">
+                    <p className="text-xs uppercase tracking-[0.45em] text-white/50">Variant 1 of 4</p>
+                    <h1 className="text-4xl font-bold text-white leading-tight">
+                      Welcome to <span className="text-brand-300">Elite Fit</span>
+                    </h1>
+                    <p className="text-white/60 text-base leading-relaxed">
+                      Smart tracking. Elite progress. Your journey starts here.
+                    </p>
+                  </div>
+                  <div className="relative flex items-center gap-2 mt-6">
+                    {[0, 1, 2, 3].map((dot) => (
+                      <span
+                        key={dot}
+                        className={`h-1.5 rounded-full transition-all ${dot === 0 ? "w-12 bg-gradient-brand" : "w-4 bg-white/15"}`}
+                      />
+                    ))}
+                  </div>
+                  <button
+                    onClick={next}
+                    className="mt-6 w-full rounded-3xl border border-brand-500/40 bg-gradient-brand text-white font-semibold text-lg py-4 shadow-glow hover:shadow-glow-lg transition-all flex items-center justify-center gap-2"
+                  >
+                    Get Started
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </button>
+                </div>
+                <p className="text-xs text-center text-white/35 tracking-[0.3em] uppercase">Swipe to explore · AI-tailored setup</p>
               </div>
             )}
 
@@ -699,16 +744,16 @@ export default function OnboardingPage() {
         </motion.div>
       )}
 
-      <div className="relative z-10 px-6 pb-8 flex gap-3">
-        {step > 0 && (
+      {step > 0 && (
+        <div className="relative z-10 px-6 pb-8 flex gap-3">
           <button onClick={prev} className="btn-secondary flex-shrink-0 !px-6">
             Back
           </button>
-        )}
-        <button onClick={isLastStep ? handleComplete : next} className="btn-primary flex-1" disabled={startingFlow}>
-          {step === 0 ? "Get Started" : isLastStep ? "Create My Plan" : "Continue"}
-        </button>
-      </div>
+          <button onClick={isLastStep ? handleComplete : next} className="btn-primary flex-1" disabled={startingFlow}>
+            {isLastStep ? "Create My Plan" : "Next Step"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

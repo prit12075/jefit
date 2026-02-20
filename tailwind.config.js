@@ -80,8 +80,8 @@ module.exports = {
         "4xl": "2rem",
       },
       boxShadow: {
-        glow: "0 0 20px rgba(0, 144, 255, 0.3)",
-        "glow-lg": "0 0 40px rgba(0, 144, 255, 0.4)",
+        glow: "0 0 20px rgba(124, 58, 237, 0.3)",
+        "glow-lg": "0 0 40px rgba(124, 58, 237, 0.4)",
         "glow-purple": "0 0 20px rgba(168, 85, 247, 0.3)",
         "glow-fire": "0 0 20px rgba(249, 115, 22, 0.3)",
         card: "0 4px 24px rgba(0, 0, 0, 0.4)",
@@ -115,8 +115,8 @@ module.exports = {
           "50%": { transform: "translateY(-6px)" },
         },
         glowPulse: {
-          "0%, 100%": { boxShadow: "0 0 20px rgba(0, 144, 255, 0.3)" },
-          "50%": { boxShadow: "0 0 35px rgba(0, 144, 255, 0.5)" },
+          "0%, 100%": { boxShadow: "0 0 20px rgba(124, 58, 237, 0.3)" },
+          "50%": { boxShadow: "0 0 35px rgba(124, 58, 237, 0.5)" },
         },
         countUp: {
           "0%": { opacity: "0", transform: "translateY(10px)" },

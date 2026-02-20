@@ -162,7 +162,7 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
         className="glass-card-hover p-4"
       >
         <div className="flex items-center gap-4">
-          <ExerciseIllustration exerciseId={exercise.id} exerciseName={exercise.name} category={exercise.category} size={40} />
+          <ExerciseIllustration exerciseId={exercise.id} exerciseName={exercise.name} category={exercise.category} size={40} videoUrl={exercise.videoUrl} />
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold text-white text-sm truncate">{exercise.name}</h3>
             <p className="text-xs text-white/40 mt-0.5 truncate">{exercise.targetMuscles.join(", ")}</p>

@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
-type ThemeName = "dark" | "midnight" | "amoled";
+type ThemeName = "dark" | "midnight" | "amoled" | "light";
 type AccentColor = "blue" | "purple" | "lime" | "coral";
 
 interface ThemeContextType {
@@ -12,20 +12,33 @@ interface ThemeContextType {
     setAccentColor: (c: AccentColor) => void;
 }
 
-const themes: Record<ThemeName, { bg: string; surface: string; card: string; glowA: string; glowB: string }> = {
+const themes: Record<ThemeName, { bg: string; surface: string; card: string; glowA: string; glowB: string; text: string; textSecondary: string }> = {
+    light: {
+        bg: "#F8F7FC",
+        surface: "#FFFFFF",
+        card: "rgba(124,58,237,0.06)",
+        glowA: "rgba(124,58,237,0.08)",
+        glowB: "rgba(168,85,247,0.05)",
+        text: "#1A1A2E",
+        textSecondary: "rgba(26,26,46,0.55)",
+    },
     dark: {
-        bg: "#06060b",
-        surface: "#0a0a14",
-        card: "rgba(255,255,255,0.03)",
-        glowA: "rgba(37,99,235,0.14)",
-        glowB: "rgba(147,51,234,0.12)",
+        bg: "#08051a",
+        surface: "#0d0a1f",
+        card: "rgba(124,58,237,0.04)",
+        glowA: "rgba(124,58,237,0.14)",
+        glowB: "rgba(168,85,247,0.10)",
+        text: "#FFFFFF",
+        textSecondary: "rgba(255,255,255,0.4)",
     },
     midnight: {
-        bg: "#050814",
+        bg: "#050818",
         surface: "#0b1228",
-        card: "rgba(100,140,255,0.04)",
-        glowA: "rgba(59,130,246,0.18)",
+        card: "rgba(100,80,255,0.04)",
+        glowA: "rgba(124,58,237,0.18)",
         glowB: "rgba(99,102,241,0.16)",
+        text: "#FFFFFF",
+        textSecondary: "rgba(255,255,255,0.4)",
     },
     amoled: {
         bg: "#000000",
@@ -33,6 +46,8 @@ const themes: Record<ThemeName, { bg: string; surface: string; card: string; glo
         card: "rgba(255,255,255,0.02)",
         glowA: "rgba(32,32,32,0.18)",
         glowB: "rgba(64,64,64,0.12)",
+        text: "#FFFFFF",
+        textSecondary: "rgba(255,255,255,0.4)",
     },
 };
 
@@ -47,7 +62,7 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
     const [theme, setThemeState] = useState<ThemeName>("dark");
-    const [accentColor, setAccentState] = useState<AccentColor>("blue");
+    const [accentColor, setAccentState] = useState<AccentColor>("purple");
 
     useEffect(() => {
         const saved = localStorage.getItem("jefit_appearance");
@@ -74,8 +89,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         root.style.setProperty("--brand-secondary-rgb", a.secondaryRgb);
         root.style.setProperty("--bg-glow-a", t.glowA);
         root.style.setProperty("--bg-glow-b", t.glowB);
+        root.style.setProperty("--text-primary", t.text);
+        root.style.setProperty("--text-secondary", t.textSecondary);
 
+        root.setAttribute("data-theme", theme);
         document.body.style.backgroundColor = t.bg;
+        document.body.style.color = t.text;
     }, [theme, accentColor]);
 
     const setTheme = (t: ThemeName) => {

@@ -137,6 +137,7 @@ export default function PlanPage() {
                               category={pe.exercise.category}
                               size={24}
                               className="!rounded-lg flex-shrink-0"
+                              videoUrl={pe.exercise.videoUrl}
                             />
                             <div className="min-w-0">
                               <p className="text-sm font-medium text-white truncate">

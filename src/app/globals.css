@@ -5,17 +5,17 @@
 @tailwind utilities;
 
 :root {
-  --background: #06060b;
-  --surface: #0a0a14;
-  --card-bg: rgba(255, 255, 255, 0.03);
-  --foreground: #f0f0f5;
-  --brand: #0090ff;
-  --brand-rgb: 0, 144, 255;
-  --brand-secondary-rgb: 168, 85, 247;
-  --bg-glow-a: rgba(37, 99, 235, 0.14);
-  --bg-glow-b: rgba(147, 51, 234, 0.12);
-  --accent-purple: #a855f7;
-  --accent-purple-rgb: 168, 85, 247;
+  --background: #050112;
+  --surface: #0b051c;
+  --card-bg: rgba(255, 255, 255, 0.04);
+  --foreground: #f4f1ff;
+  --brand: #b54bff;
+  --brand-rgb: 181, 75, 255;
+  --brand-secondary-rgb: 255, 105, 218;
+  --bg-glow-a: rgba(181, 75, 255, 0.22);
+  --bg-glow-b: rgba(89, 186, 255, 0.18);
+  --accent-purple: #c084fc;
+  --accent-purple-rgb: 192, 132, 252;
 }
 
 * {
@@ -31,9 +31,10 @@ html {
 
 body {
   background:
-    radial-gradient(120% 120% at 10% 0%, var(--bg-glow-a) 0%, rgba(6, 6, 11, 0) 45%),
-    radial-gradient(140% 140% at 90% 100%, var(--bg-glow-b) 0%, rgba(6, 6, 11, 0) 50%),
-    linear-gradient(160deg, color-mix(in srgb, var(--background), #020206 45%) 0%, color-mix(in srgb, var(--surface), #090920 40%) 48%, var(--surface) 100%);
+    radial-gradient(130% 160% at 5% -10%, rgba(181, 75, 255, 0.28), transparent 60%),
+    radial-gradient(110% 120% at 100% 0%, rgba(89, 186, 255, 0.18), transparent 55%),
+    radial-gradient(140% 160% at 80% 120%, rgba(255, 105, 218, 0.2), transparent 65%),
+    linear-gradient(160deg, #050112 0%, #09031b 45%, #08031a 100%);
   color: var(--foreground);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -49,9 +50,12 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.22;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.35) 0.6px, transparent 0.6px);
-  background-size: 3px 3px;
+  opacity: 0.3;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.35) 0.6px, transparent 0.7px),
+    linear-gradient(125deg, rgba(255, 255, 255, 0.03), rgba(0, 0, 0, 0.05)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23noiseFilter)' opacity='0.15'/%3E%3C/svg%3E");
+  background-size: 3px 3px, 100% 100%, 320px 320px;
   mix-blend-mode: soft-light;
 }
 
@@ -61,7 +65,15 @@ body::after {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.3) 100%);
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.04), transparent 40%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.35) 100%);
+}
+
+#nextjs-devtools-button,
+#nextjs-devtools-panel,
+#__next-build-watcher {
+  display: none !important;
 }
 
 /* Hide scrollbars on mobile */
@@ -99,6 +111,14 @@ body::after {
     transform: scale(0.98);
   }
 
+  /* Purple-bordered glass card (like the reference active selections) */
+  .glass-card-purple {
+    @apply rounded-3xl backdrop-blur-xl;
+    border: 1px solid rgba(124, 58, 237, 0.3);
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.08), rgba(168, 85, 247, 0.04));
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), 0 0 20px rgba(124, 58, 237, 0.08), inset 0 1px 0 rgba(168, 85, 247, 0.08);
+  }
+
   .gradient-text {
     @apply bg-clip-text text-transparent bg-gradient-brand;
   }
@@ -132,6 +152,20 @@ body::after {
   .btn-secondary:hover {
     transform: translateY(-1px) scale(1.01);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Purple outline button (like "Get Started" in reference) */
+  .btn-outline-purple {
+    @apply rounded-2xl px-8 py-4 text-base font-semibold text-white transition-all duration-300 active:scale-[0.97];
+    border: 1px solid rgba(124, 58, 237, 0.4);
+    background: rgba(124, 58, 237, 0.06);
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-outline-purple:hover {
+    border-color: rgba(124, 58, 237, 0.6);
+    background: rgba(124, 58, 237, 0.12);
+    box-shadow: 0 0 24px rgba(124, 58, 237, 0.15);
   }
 
   .btn-ghost {
@@ -215,6 +249,22 @@ body::after {
   .skeleton {
     @apply rounded-2xl bg-white/[0.04] animate-pulse;
   }
+
+  /* Stat card for dashboard */
+  .stat-card {
+    @apply rounded-2xl p-4 text-center backdrop-blur-xl;
+    border: 1px solid rgba(124, 58, 237, 0.15);
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.06), rgba(13, 10, 31, 0.8));
+  }
+
+  /* Settings section group */
+  .settings-group {
+    @apply rounded-2xl border border-white/[0.06] bg-white/[0.03] overflow-hidden;
+  }
+
+  .settings-row {
+    @apply flex items-center justify-between px-5 py-4 border-b border-white/[0.04] last:border-b-0;
+  }
 }
 
 /* Animated ambient glow */
@@ -225,9 +275,9 @@ body::after {
   width: 220%;
   height: 220%;
   background:
-    radial-gradient(ellipse at 25% 15%, rgba(0, 144, 255, 0.05) 0%, transparent 55%),
-    radial-gradient(ellipse at 75% 85%, rgba(168, 85, 247, 0.04) 0%, transparent 55%),
-    radial-gradient(ellipse at 50% 50%, rgba(6, 182, 212, 0.02) 0%, transparent 60%);
+    radial-gradient(ellipse at 25% 15%, rgba(124, 58, 237, 0.06) 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 85%, rgba(168, 85, 247, 0.05) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 50%, rgba(99, 102, 241, 0.03) 0%, transparent 60%);
   pointer-events: none;
   z-index: 0;
   animation: ambientDrift 30s ease-in-out infinite alternate;
@@ -298,11 +348,11 @@ input[type="number"] {
   position: relative;
   border-radius: 1.5rem;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(0, 144, 255, 0.3), rgba(168, 85, 247, 0.3));
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.3), rgba(168, 85, 247, 0.3));
 }
 
 .gradient-border-card>.inner {
-  background: #0e0e1a;
+  background: #0d0a1f;
   border-radius: calc(1.5rem - 1px);
   width: 100%;
   height: 100%;
