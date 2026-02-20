@@ -48,9 +48,11 @@ export default function PlanPage() {
 
           {/* Regenerate button with loading */}
           <motion.div variants={fadeUp} className="mb-6">
-            <button
+            <motion.button
               onClick={handleRegenerate}
               disabled={isRegenerating}
+              whileHover={{ scale: isRegenerating ? 1 : 1.01 }}
+              whileTap={{ scale: isRegenerating ? 1 : 0.98 }}
               className={`btn-secondary w-full flex items-center justify-center gap-2 !py-3 ${isRegenerating ? "opacity-60 cursor-wait" : ""}`}
             >
               {isRegenerating ? (
@@ -70,7 +72,7 @@ export default function PlanPage() {
                   Regenerate Plan
                 </>
               )}
-            </button>
+            </motion.button>
           </motion.div>
 
           <div className="space-y-4">
@@ -122,8 +124,10 @@ export default function PlanPage() {
                   {!day.isRestDay && (
                     <div className="space-y-2">
                       {day.exercises.map((pe, j) => (
-                        <div
+                        <motion.div
                           key={j}
+                          whileHover={{ scale: 1.01 }}
+                          whileTap={{ scale: 0.99 }}
                           className="flex items-center justify-between py-2 px-3 rounded-xl bg-white/[0.03] border border-white/[0.04]"
                         >
                           <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -151,7 +155,7 @@ export default function PlanPage() {
                               {pe.restSeconds}s rest
                             </p>
                           </div>
-                        </div>
+                        </motion.div>
                       ))}
                     </div>
                   )}

@@ -12,17 +12,35 @@ interface ThemeContextType {
     setAccentColor: (c: AccentColor) => void;
 }
 
-const themes: Record<ThemeName, { bg: string; surface: string; card: string }> = {
-    dark: { bg: "#06060b", surface: "#0a0a14", card: "rgba(255,255,255,0.03)" },
-    midnight: { bg: "#060a18", surface: "#0a1028", card: "rgba(100,140,255,0.04)" },
-    amoled: { bg: "#000000", surface: "#050505", card: "rgba(255,255,255,0.02)" },
+const themes: Record<ThemeName, { bg: string; surface: string; card: string; glowA: string; glowB: string }> = {
+    dark: {
+        bg: "#06060b",
+        surface: "#0a0a14",
+        card: "rgba(255,255,255,0.03)",
+        glowA: "rgba(37,99,235,0.14)",
+        glowB: "rgba(147,51,234,0.12)",
+    },
+    midnight: {
+        bg: "#050814",
+        surface: "#0b1228",
+        card: "rgba(100,140,255,0.04)",
+        glowA: "rgba(59,130,246,0.18)",
+        glowB: "rgba(99,102,241,0.16)",
+    },
+    amoled: {
+        bg: "#000000",
+        surface: "#050505",
+        card: "rgba(255,255,255,0.02)",
+        glowA: "rgba(32,32,32,0.18)",
+        glowB: "rgba(64,64,64,0.12)",
+    },
 };
 
-const accents: Record<AccentColor, { primary: string; rgb: string }> = {
-    blue: { primary: "#0090ff", rgb: "0,144,255" },
-    purple: { primary: "#a855f7", rgb: "168,85,247" },
-    lime: { primary: "#c8ff00", rgb: "200,255,0" },
-    coral: { primary: "#ff6b6b", rgb: "255,107,107" },
+const accents: Record<AccentColor, { primary: string; rgb: string; secondaryRgb: string }> = {
+    blue: { primary: "#0090ff", rgb: "0,144,255", secondaryRgb: "168,85,247" },
+    purple: { primary: "#a855f7", rgb: "168,85,247", secondaryRgb: "236,72,153" },
+    lime: { primary: "#c8ff00", rgb: "200,255,0", secondaryRgb: "6,182,212" },
+    coral: { primary: "#ff6b6b", rgb: "255,107,107", secondaryRgb: "249,115,22" },
 };
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -53,9 +71,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         root.style.setProperty("--card-bg", t.card);
         root.style.setProperty("--brand", a.primary);
         root.style.setProperty("--brand-rgb", a.rgb);
+        root.style.setProperty("--brand-secondary-rgb", a.secondaryRgb);
+        root.style.setProperty("--bg-glow-a", t.glowA);
+        root.style.setProperty("--bg-glow-b", t.glowB);
 
-        // Update body background
-        document.body.style.background = t.bg;
+        document.body.style.backgroundColor = t.bg;
     }, [theme, accentColor]);
 
     const setTheme = (t: ThemeName) => {

@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useTheme } from "@/context/ThemeContext";
+import { useEffect, useState } from "react";
 
 const fadeUp = { hidden: { opacity: 0, y: 15 }, show: { opacity: 1, y: 0, transition: { duration: 0.35 } } };
 const stagger = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.07 } } };
@@ -26,11 +27,18 @@ const accents: { value: AccentColor; label: string; color: string; tw: string }[
 export default function AppearancePage() {
     const router = useRouter();
     const { theme, accentColor, setTheme, setAccentColor } = useTheme();
-    const haptic = JSON.parse(localStorage.getItem("jefit_appearance") || "{}").haptic ?? true;
+    const [haptic, setHaptic] = useState(true);
+
+    useEffect(() => {
+        const saved = JSON.parse(localStorage.getItem("jefit_appearance") || "{}");
+        setHaptic(saved.haptic ?? true);
+    }, []);
 
     const toggleHaptic = () => {
         const saved = JSON.parse(localStorage.getItem("jefit_appearance") || "{}");
-        localStorage.setItem("jefit_appearance", JSON.stringify({ ...saved, haptic: !haptic }));
+        const nextValue = !haptic;
+        localStorage.setItem("jefit_appearance", JSON.stringify({ ...saved, haptic: nextValue }));
+        setHaptic(nextValue);
     };
 
     return (
@@ -53,9 +61,10 @@ export default function AppearancePage() {
                         <p className="text-sm font-semibold text-white mb-3">Theme</p>
                         <div className="space-y-2">
                             {themes.map((t) => (
-                                <button
+                                <motion.button
                                     key={t.value}
                                     onClick={() => setTheme(t.value)}
+                                    whileTap={{ scale: 0.98 }}
                                     className={`w-full p-4 rounded-2xl border flex items-center gap-4 text-left transition-all duration-300 ${theme === t.value
                                             ? "border-brand-500/40 bg-brand-500/5"
                                             : "border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04]"
@@ -70,19 +79,19 @@ export default function AppearancePage() {
                                         }`}>
                                         {theme === t.value && <div className="w-2 h-2 rounded-full bg-white" />}
                                     </div>
-                                </button>
+                                </motion.button>
                             ))}
                         </div>
                     </motion.div>
-
                     {/* Accent color */}
                     <motion.div variants={fadeUp} className="mb-6">
                         <p className="text-sm font-semibold text-white mb-3">Accent Color</p>
                         <div className="flex gap-3">
                             {accents.map((a) => (
-                                <button
+                                <motion.button
                                     key={a.value}
                                     onClick={() => setAccentColor(a.value)}
+                                    whileTap={{ scale: 0.95 }}
                                     className="flex-1 flex flex-col items-center gap-2"
                                 >
                                     <div className={`w-12 h-12 rounded-full ${a.tw} transition-all duration-300 ${accentColor === a.value ? "ring-2 ring-offset-2 ring-offset-surface scale-110" : ""
@@ -90,7 +99,7 @@ export default function AppearancePage() {
                                     <span className={`text-[10px] font-medium ${accentColor === a.value ? "text-white" : "text-white/30"}`}>
                                         {a.label}
                                     </span>
-                                </button>
+                                </motion.button>
                             ))}
                         </div>
                     </motion.div>

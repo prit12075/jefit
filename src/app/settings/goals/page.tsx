@@ -49,9 +49,9 @@ export default function GoalsPage() {
             <div className="page-container relative z-10 page-enter">
                 <motion.div variants={stagger} initial="hidden" animate="show">
                     <motion.div variants={fadeUp} className="flex items-center gap-4 mb-8">
-                        <button onClick={() => router.back()} className="w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center">
+                        <motion.button whileTap={{ scale: 0.95 }} onClick={() => router.back()} className="w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
-                        </button>
+                        </motion.button>
                         <div>
                             <h1 className="text-2xl font-bold text-white">Goals</h1>
                             <p className="text-white/40 text-sm">Update your fitness goals</p>
@@ -63,9 +63,11 @@ export default function GoalsPage() {
                         <p className="text-sm font-semibold text-white mb-3">Fitness Goal</p>
                         <div className="grid grid-cols-2 gap-3">
                             {goalOptions.map((opt) => (
-                                <button
+                                <motion.button
                                     key={opt.value}
                                     onClick={() => setGoal(opt.value)}
+                                    whileTap={{ scale: 0.97 }}
+                                    whileHover={{ scale: 1.01 }}
                                     className={`p-4 rounded-2xl border text-left transition-all duration-300 ${goal === opt.value
                                             ? "border-brand-500/40 bg-brand-500/10"
                                             : "border-white/[0.06] bg-white/[0.03] hover:bg-white/[0.05]"
@@ -75,7 +77,7 @@ export default function GoalsPage() {
                                     <p className={`text-sm font-medium ${goal === opt.value ? "text-brand-400" : "text-white/60"}`}>
                                         {opt.label}
                                     </p>
-                                </button>
+                                </motion.button>
                             ))}
                         </div>
                     </motion.div>
@@ -120,9 +122,9 @@ export default function GoalsPage() {
 
                     {/* Save */}
                     <motion.div variants={fadeUp}>
-                        <button onClick={handleSave} className="btn-primary w-full">
+                        <motion.button whileTap={{ scale: 0.98 }} whileHover={{ scale: 1.01 }} onClick={handleSave} className="btn-primary w-full">
                             {saved ? "✓ Saved!" : "Save Changes"}
-                        </button>
+                        </motion.button>
                     </motion.div>
                 </motion.div>
             </div>

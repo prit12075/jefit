@@ -119,12 +119,13 @@ export default function ProfilePage() {
               </div>
             </div>
             {editing && (
-              <button
+              <motion.button
                 onClick={() => fileInputRef.current?.click()}
+                whileTap={{ scale: 0.97 }}
                 className="text-xs text-brand-400 mb-2 hover:text-brand-300 transition-colors"
               >
                 Change Photo
-              </button>
+              </motion.button>
             )}
             <input
               ref={fileInputRef}
@@ -167,12 +168,13 @@ export default function ProfilePage() {
           <motion.div variants={fadeUp} className="glass-card p-5 mb-4">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-semibold text-white">Personal Info</h2>
-              <button
+              <motion.button
                 onClick={() => editing ? handleSave() : setEditing(true)}
+                whileTap={{ scale: 0.96 }}
                 className="text-xs font-medium px-3 py-1.5 rounded-full bg-brand-500/10 text-brand-400 border border-brand-500/20 hover:bg-brand-500/20 transition-all"
               >
                 {editing ? "Save" : "Edit"}
-              </button>
+              </motion.button>
             </div>
 
             <AnimatePresence mode="wait">
@@ -214,9 +216,9 @@ export default function ProfilePage() {
                       ))}
                     </select>
                   </div>
-                  <button onClick={() => setEditing(false)} className="text-xs text-white/30 hover:text-white/50 transition-colors">
+                  <motion.button whileTap={{ scale: 0.97 }} onClick={() => setEditing(false)} className="text-xs text-white/30 hover:text-white/50 transition-colors">
                     Cancel
-                  </button>
+                  </motion.button>
                 </motion.div>
               ) : (
                 <motion.div
@@ -268,7 +270,7 @@ export default function ProfilePage() {
 
           {/* Settings/Actions */}
           <motion.div variants={fadeUp} className="glass-card mb-4 overflow-hidden">
-            <button onClick={() => router.push("/settings/notifications")} className="w-full flex items-center gap-4 p-4 hover:bg-white/[0.03] transition-all border-b border-white/[0.04]">
+            <motion.button whileTap={{ scale: 0.99 }} onClick={() => router.push("/settings/notifications")} className="w-full flex items-center gap-4 p-4 hover:bg-white/[0.03] transition-all border-b border-white/[0.04]">
               <div className="w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0090ff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 01-3.46 0" /></svg>
               </div>
@@ -277,8 +279,8 @@ export default function ProfilePage() {
                 <p className="text-xs text-white/30">Manage reminders</p>
               </div>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
-            </button>
-            <button onClick={() => router.push("/settings/goals")} className="w-full flex items-center gap-4 p-4 hover:bg-white/[0.03] transition-all border-b border-white/[0.04]">
+            </motion.button>
+            <motion.button whileTap={{ scale: 0.99 }} onClick={() => router.push("/settings/goals")} className="w-full flex items-center gap-4 p-4 hover:bg-white/[0.03] transition-all border-b border-white/[0.04]">
               <div className="w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></svg>
               </div>
@@ -287,8 +289,8 @@ export default function ProfilePage() {
                 <p className="text-xs text-white/30">Update fitness goals</p>
               </div>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
-            </button>
-            <button onClick={() => router.push("/settings/units")} className="w-full flex items-center gap-4 p-4 hover:bg-white/[0.03] transition-all border-b border-white/[0.04]">
+            </motion.button>
+            <motion.button whileTap={{ scale: 0.99 }} onClick={() => router.push("/settings/units")} className="w-full flex items-center gap-4 p-4 hover:bg-white/[0.03] transition-all border-b border-white/[0.04]">
               <div className="w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a855f7" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2v20" /><path d="M17 7l-5-5-5 5" /></svg>
               </div>
@@ -297,8 +299,8 @@ export default function ProfilePage() {
                 <p className="text-xs text-white/30">Metric (kg, cm)</p>
               </div>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
-            </button>
-            <button onClick={() => router.push("/settings/appearance")} className="w-full flex items-center gap-4 p-4 hover:bg-white/[0.03] transition-all">
+            </motion.button>
+            <motion.button whileTap={{ scale: 0.99 }} onClick={() => router.push("/settings/appearance")} className="w-full flex items-center gap-4 p-4 hover:bg-white/[0.03] transition-all">
               <div className="w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" /></svg>
               </div>
@@ -307,23 +309,25 @@ export default function ProfilePage() {
                 <p className="text-xs text-white/30">Dark mode</p>
               </div>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
-            </button>
+            </motion.button>
           </motion.div>
 
           {/* Logout */}
           <motion.div variants={fadeUp} className="space-y-3">
-            <button
+            <motion.button
               onClick={() => setShowLogoutConfirm(true)}
+              whileTap={{ scale: 0.98 }}
               className="w-full py-4 rounded-2xl border border-red-500/20 bg-red-500/5 text-red-400 font-medium text-sm hover:bg-red-500/10 transition-all"
             >
               Sign Out
-            </button>
-            <button
+            </motion.button>
+            <motion.button
               onClick={() => setShowDeleteConfirm(true)}
+              whileTap={{ scale: 0.98 }}
               className="w-full py-4 rounded-2xl border border-red-600/30 bg-red-600/5 text-red-500 font-medium text-sm hover:bg-red-600/15 transition-all"
             >
               Delete Account
-            </button>
+            </motion.button>
           </motion.div>
 
           {/* Logout confirmation modal */}
@@ -351,12 +355,12 @@ export default function ProfilePage() {
                   <h3 className="text-lg font-bold text-white mb-1">Sign Out?</h3>
                   <p className="text-sm text-white/40 mb-6">You can always sign back in anytime</p>
                   <div className="flex gap-3">
-                    <button onClick={() => setShowLogoutConfirm(false)} className="btn-secondary flex-1 !py-3 text-sm">
+                    <motion.button whileTap={{ scale: 0.97 }} onClick={() => setShowLogoutConfirm(false)} className="btn-secondary flex-1 !py-3 text-sm">
                       Cancel
-                    </button>
-                    <button onClick={handleLogout} className="flex-1 py-3 rounded-2xl bg-red-500/20 border border-red-500/30 text-red-400 font-semibold text-sm hover:bg-red-500/30 transition-all">
+                    </motion.button>
+                    <motion.button whileTap={{ scale: 0.97 }} onClick={handleLogout} className="flex-1 py-3 rounded-2xl bg-red-500/20 border border-red-500/30 text-red-400 font-semibold text-sm hover:bg-red-500/30 transition-all">
                       Sign Out
-                    </button>
+                    </motion.button>
                   </div>
                 </motion.div>
               </motion.div>
@@ -389,12 +393,12 @@ export default function ProfilePage() {
                   <h3 className="text-lg font-bold text-white mb-1">Delete Account?</h3>
                   <p className="text-sm text-white/40 mb-6">This will permanently delete all your data, workouts, and progress. This cannot be undone.</p>
                   <div className="flex gap-3">
-                    <button onClick={() => setShowDeleteConfirm(false)} className="btn-secondary flex-1 !py-3 text-sm">
+                    <motion.button whileTap={{ scale: 0.97 }} onClick={() => setShowDeleteConfirm(false)} className="btn-secondary flex-1 !py-3 text-sm">
                       Cancel
-                    </button>
-                    <button onClick={deleteAccount} className="flex-1 py-3 rounded-2xl bg-red-600/20 border border-red-600/30 text-red-500 font-semibold text-sm hover:bg-red-600/30 transition-all">
+                    </motion.button>
+                    <motion.button whileTap={{ scale: 0.97 }} onClick={deleteAccount} className="flex-1 py-3 rounded-2xl bg-red-600/20 border border-red-600/30 text-red-500 font-semibold text-sm hover:bg-red-600/30 transition-all">
                       Delete Forever
-                    </button>
+                    </motion.button>
                   </div>
                 </motion.div>
               </motion.div>

@@ -52,8 +52,9 @@ export default function AuthPage() {
         await forgotPassword(email);
         setSuccessMsg("Password reset link sent to your email");
       }
-    } catch {
-      setError("Something went wrong. Please try again.");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Something went wrong. Please try again.";
+      setError(message);
     }
     setLoading(false);
   };

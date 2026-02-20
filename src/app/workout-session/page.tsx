@@ -4,7 +4,6 @@ import { useApp } from "@/context/AppContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { categoryInfo } from "@/data/exercises";
 import ExerciseIllustration from "@/components/ExerciseIllustration";
 
 export default function WorkoutSessionPage() {
@@ -398,15 +397,20 @@ export default function WorkoutSessionPage() {
               exit={{ opacity: 0, x: -30 }}
               className="flex-1 flex flex-col"
             >
-              {/* Exercise icon */}
+              {/* Exercise illustration */}
               <div className="flex justify-center mb-6">
                 <motion.div
                   initial={{ scale: 0.8 }}
                   animate={{ scale: 1 }}
                   transition={{ type: "spring", stiffness: 200 }}
-                  className="w-20 h-20 rounded-3xl bg-gradient-to-br from-white/[0.08] to-white/[0.03] border border-white/[0.08] flex items-center justify-center text-4xl"
+                  className="w-24 h-24 rounded-3xl bg-gradient-to-br from-white/[0.08] to-white/[0.03] border border-white/[0.08] flex items-center justify-center"
                 >
-                  {categoryInfo[currentExercise.exercise.category]?.icon || "💪"}
+                  <ExerciseIllustration
+                    exerciseId={currentExercise.exercise.id}
+                    exerciseName={currentExercise.exercise.name}
+                    category={currentExercise.exercise.category}
+                    size={64}
+                  />
                 </motion.div>
               </div>
 
@@ -417,6 +421,10 @@ export default function WorkoutSessionPage() {
                   <span>{currentExercise.exercise.targetMuscles.slice(0, 2).join(", ")}</span>
                   <span className="w-1 h-1 rounded-full bg-white/20" />
                   <span>{currentExercise.exercise.equipment[0] === "no_equipment" ? "Bodyweight" : currentExercise.exercise.equipment[0]?.replace("_", " ")}</span>
+                  <span className="w-1 h-1 rounded-full bg-white/20" />
+                  <span className="px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-300 text-[11px]">
+                    {currentExercise.exercise.difficulty}
+                  </span>
                 </div>
               </div>
 

@@ -14,13 +14,13 @@ const navItems = [
 
 const icons: Record<string, (active: boolean) => React.ReactNode> = {
   home: (active) => (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? "#0090ff" : "none"} stroke={active ? "#0090ff" : "rgba(255,255,255,0.35)"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? "rgb(var(--brand-rgb))" : "none"} stroke={active ? "rgb(var(--brand-rgb))" : "rgba(255,255,255,0.35)"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
       <polyline points="9 22 9 12 15 12 15 22" stroke={active ? "#fff" : "rgba(255,255,255,0.35)"} fill="none" />
     </svg>
   ),
   calendar: (active) => (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? "#0090ff" : "none"} stroke={active ? "#0090ff" : "rgba(255,255,255,0.35)"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? "rgb(var(--brand-rgb))" : "none"} stroke={active ? "rgb(var(--brand-rgb))" : "rgba(255,255,255,0.35)"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
       <line x1="16" y1="2" x2="16" y2="6" stroke={active ? "#fff" : "rgba(255,255,255,0.35)"} />
       <line x1="8" y1="2" x2="8" y2="6" stroke={active ? "#fff" : "rgba(255,255,255,0.35)"} />
@@ -28,26 +28,26 @@ const icons: Record<string, (active: boolean) => React.ReactNode> = {
     </svg>
   ),
   dumbbell: (active) => (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active ? "#0090ff" : "rgba(255,255,255,0.35)"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M17.5 4.5c1 0 2 1 2 2v11c0 1-1 2-2 2" fill={active ? "rgba(0,144,255,0.2)" : "none"} />
-      <path d="M6.5 4.5c-1 0-2 1-2 2v11c0 1 1 2 2 2" fill={active ? "rgba(0,144,255,0.2)" : "none"} />
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active ? "rgb(var(--brand-rgb))" : "rgba(255,255,255,0.35)"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M17.5 4.5c1 0 2 1 2 2v11c0 1-1 2-2 2" fill={active ? "rgba(var(--brand-rgb),0.2)" : "none"} />
+      <path d="M6.5 4.5c-1 0-2 1-2 2v11c0 1 1 2 2 2" fill={active ? "rgba(var(--brand-rgb),0.2)" : "none"} />
       <path d="M20.5 7.5c.5 0 1 .5 1 1v7c0 .5-.5 1-1 1" />
       <path d="M3.5 7.5c-.5 0-1 .5-1 1v7c0 .5.5 1 1 1" />
       <line x1="6.5" y1="12" x2="17.5" y2="12" />
     </svg>
   ),
   chart: (active) => (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active ? "#0090ff" : "rgba(255,255,255,0.35)"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="16" y="10" width="4" height="10" rx="1" fill={active ? "rgba(0,144,255,0.3)" : "none"} />
-      <rect x="10" y="4" width="4" height="16" rx="1" fill={active ? "rgba(0,144,255,0.2)" : "none"} />
-      <rect x="4" y="14" width="4" height="6" rx="1" fill={active ? "rgba(0,144,255,0.15)" : "none"} />
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active ? "rgb(var(--brand-rgb))" : "rgba(255,255,255,0.35)"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="16" y="10" width="4" height="10" rx="1" fill={active ? "rgba(var(--brand-rgb),0.3)" : "none"} />
+      <rect x="10" y="4" width="4" height="16" rx="1" fill={active ? "rgba(var(--brand-rgb),0.2)" : "none"} />
+      <rect x="4" y="14" width="4" height="6" rx="1" fill={active ? "rgba(var(--brand-rgb),0.15)" : "none"} />
       <line x1="18" y1="20" x2="18" y2="10" />
       <line x1="12" y1="20" x2="12" y2="4" />
       <line x1="6" y1="20" x2="6" y2="14" />
     </svg>
   ),
   profile: (active) => (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? "rgba(0,144,255,0.15)" : "none"} stroke={active ? "#0090ff" : "rgba(255,255,255,0.35)"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? "rgba(var(--brand-rgb),0.15)" : "none"} stroke={active ? "rgb(var(--brand-rgb))" : "rgba(255,255,255,0.35)"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
       <circle cx="12" cy="7" r="4" fill={active ? "rgba(0,144,255,0.25)" : "none"} />
     </svg>
@@ -73,14 +73,15 @@ export default function BottomNav() {
                   layoutId="nav-indicator"
                   className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-8 h-1 rounded-full"
                   style={{
-                    background: "linear-gradient(90deg, #0090ff, #a855f7)",
-                    boxShadow: "0 0 12px rgba(0,144,255,0.4)",
+                    background: "linear-gradient(90deg, rgb(var(--brand-rgb)), rgb(var(--brand-secondary-rgb)))",
+                    boxShadow: "0 0 12px rgba(var(--brand-rgb),0.4)",
                   }}
                   transition={{ duration: 0.3, ease: "easeInOut" }}
                 />
               )}
               <motion.div
-                whileTap={{ scale: 0.85 }}
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.9 }}
                 transition={{ duration: 0.1 }}
               >
                 {icons[item.icon](isActive)}

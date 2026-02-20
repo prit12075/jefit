@@ -54,22 +54,24 @@ export default function ProgressProjectionChart({
           <Line
             type="monotone"
             dataKey="expected"
-            name="expected"
-            stroke="#0090ff"
+            name="Expected"
+            stroke="rgb(var(--brand-rgb))"
             strokeWidth={compact ? 2 : 3}
             dot={compact ? false : { r: 2, fill: "#0090ff" }}
             activeDot={{ r: compact ? 3 : 5, stroke: "#fff", strokeWidth: 1 }}
             isAnimationActive
+            animationDuration={900}
           />
           <Line
             type="monotone"
             dataKey="actual"
-            name="actual"
-            stroke="#a855f7"
+            name="Actual"
+            stroke="rgb(var(--brand-secondary-rgb))"
             strokeWidth={compact ? 2 : 3}
             dot={compact ? false : { r: 2, fill: "#a855f7" }}
             connectNulls
             isAnimationActive
+            animationDuration={1050}
           />
         </LineChart>
       </ResponsiveContainer>

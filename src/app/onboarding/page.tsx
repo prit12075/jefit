@@ -27,7 +27,6 @@ const steps = [
   "Target Areas",
   "Schedule",
   "Diet",
-  "Goal Type",
   "Target Weight",
   "Estimated Timeline",
 ];
@@ -49,15 +48,20 @@ const getDefaultDaysForFrequency = (freq: number) => {
 export default function OnboardingPage() {
   const router = useRouter();
   const { setProfile, generatePlan, isOnboarded } = useApp();
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
   const [validationError, setValidationError] = useState("");
   const [startingFlow, setStartingFlow] = useState(false);
 
   useEffect(() => {
+    if (isLoading) return;
+    if (!user) {
+      router.replace("/auth");
+      return;
+    }
     if (isOnboarded) router.replace("/dashboard");
-  }, [isOnboarded, router]);
+  }, [isLoading, user, isOnboarded, router]);
 
   const [name, setName] = useState(user?.displayName || "");
   const [age, setAge] = useState("");
@@ -73,15 +77,20 @@ export default function OnboardingPage() {
   const [weeklyFrequency, setWeeklyFrequency] = useState<3 | 5 | 6>(5);
   const [selectedWorkoutDays, setSelectedWorkoutDays] = useState<string[]>(getDefaultDaysForFrequency(5));
   const [dietaryPref, setDietaryPref] = useState<DietaryPreference>("none");
-  const [goalType, setGoalType] = useState<"lose_weight" | "gain_muscle" | "maintain">("lose_weight");
   const [targetWeight, setTargetWeight] = useState("");
   const timelineStart = new Date().toISOString().split("T")[0];
+
+  const timelineGoalType = useMemo<"lose_weight" | "gain_muscle" | "maintain">(() => {
+    if (fitnessGoal === "lose_weight") return "lose_weight";
+    if (fitnessGoal === "build_muscle") return "gain_muscle";
+    return "maintain";
+  }, [fitnessGoal]);
 
   const estimatedEndDate = useMemo(() => {
     const currentWeight = parseInt(weight) || 70;
     const goalWeight = parseInt(targetWeight) || currentWeight;
-    return calculateEstimatedEndDate(currentWeight, goalWeight, goalType, weeklyFrequency, new Date(timelineStart));
-  }, [weight, targetWeight, goalType, weeklyFrequency, timelineStart]);
+    return calculateEstimatedEndDate(currentWeight, goalWeight, timelineGoalType, weeklyFrequency, new Date(timelineStart));
+  }, [weight, targetWeight, timelineGoalType, weeklyFrequency, timelineStart]);
 
   const estimatedWeeks = useMemo(() => {
     const days = Math.max(1, Math.ceil((new Date(estimatedEndDate).getTime() - new Date(timelineStart).getTime()) / (1000 * 60 * 60 * 24)));
@@ -109,7 +118,7 @@ export default function OnboardingPage() {
           return false;
         }
         return true;
-      case 10:
+      case 9:
         if (!targetWeight || parseInt(targetWeight) < 20 || parseInt(targetWeight) > 500) {
           setValidationError("Please enter a valid target weight.");
           return false;
@@ -149,7 +158,7 @@ export default function OnboardingPage() {
         setStartingFlow(false);
         setDir(1);
         setStep(1);
-      }, 950);
+      }, 1150);
       return;
     }
 
@@ -193,7 +202,7 @@ export default function OnboardingPage() {
       dietaryPreference: dietaryPref,
       targetWeight: parseInt(targetWeight) || parseInt(weight),
       goalTimeline: { start: timelineStart, end: estimatedEndDate },
-      goalType,
+      goalType: timelineGoalType,
     };
 
     setProfile(profile);
@@ -204,6 +213,8 @@ export default function OnboardingPage() {
   };
 
   const isLastStep = step === steps.length - 1;
+
+  if (isLoading || !user) return null;
 
   return (
     <div className="min-h-screen bg-surface flex flex-col relative overflow-hidden">
@@ -218,12 +229,27 @@ export default function OnboardingPage() {
             className="absolute inset-0 z-30 bg-surface/90 backdrop-blur-sm"
           >
             <motion.div
-              initial={{ x: "-25vw", y: "40vh", rotate: 0 }}
-              animate={{ x: "105vw", y: "42vh", rotate: -6 }}
-              transition={{ duration: 0.9, ease: "easeInOut" }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0, 0.55, 0] }}
+              transition={{ duration: 1.1, ease: "easeInOut" }}
+              className="absolute inset-0 bg-gradient-brand"
+              style={{ mixBlendMode: "screen" }}
+            />
+            <motion.div
+              initial={{ x: "-18vw", y: "44vh", rotate: 0, scale: 0.85 }}
+              animate={{ x: "108vw", y: ["44vh", "42vh", "44vh"], rotate: [0, -5, 0], scale: [0.85, 1, 0.95] }}
+              transition={{ duration: 1.05, ease: [0.2, 0.9, 0.2, 1] }}
               className="absolute w-20 h-20 rounded-2xl bg-gradient-brand p-1 shadow-glow-lg"
             >
               <Image src="/jefit-logo.png" alt="Runner" width={80} height={80} className="object-cover rounded-xl" />
+            </motion.div>
+            <motion.div
+              initial={{ x: "-15vw", y: "45vh", opacity: 0 }}
+              animate={{ x: "106vw", y: "45vh", opacity: [0, 1, 0.2, 0] }}
+              transition={{ duration: 1.05, ease: "easeInOut" }}
+              className="absolute text-4xl"
+            >
+              🏃‍♂️
             </motion.div>
           </motion.div>
         )}
@@ -571,37 +597,6 @@ export default function OnboardingPage() {
 
             {step === 9 && (
               <div>
-                <h2 className="text-3xl font-bold text-white mb-2">What&apos;s your goal?</h2>
-                <p className="text-white/40 mb-8">We use this to predict your completion timeline</p>
-                <div className="space-y-4">
-                  {([
-                    { value: "lose_weight" as const, label: "Lose Weight", icon: "🔥", desc: "Burn fat with a progressive pace" },
-                    { value: "gain_muscle" as const, label: "Gain Muscle", icon: "💪", desc: "Build strength and lean mass" },
-                    { value: "maintain" as const, label: "Maintain", icon: "⚖️", desc: "Keep steady and consistent" },
-                  ]).map((goal) => (
-                    <button
-                      key={goal.value}
-                      onClick={() => setGoalType(goal.value)}
-                      className={`w-full text-left p-5 rounded-2xl border transition-all duration-300 ${goalType === goal.value
-                        ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
-                        : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
-                        }`}
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className="text-3xl">{goal.icon}</div>
-                        <div>
-                          <div className="font-bold text-white text-lg">{goal.label}</div>
-                          <div className="text-sm text-white/40">{goal.desc}</div>
-                        </div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {step === 10 && (
-              <div>
                 <h2 className="text-3xl font-bold text-white mb-2">Target Weight</h2>
                 <p className="text-white/40 mb-8">Set the weight you want to reach</p>
                 <div className="glass-card p-6 mb-6">
@@ -640,7 +635,7 @@ export default function OnboardingPage() {
               </div>
             )}
 
-            {step === 11 && (
+            {step === 10 && (
               <div>
                 <h2 className="text-3xl font-bold text-white mb-2">Estimated completion date</h2>
                 <p className="text-white/40 mb-8">Your timeline is auto-calculated from goal + target + frequency</p>

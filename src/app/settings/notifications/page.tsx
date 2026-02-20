@@ -65,9 +65,9 @@ export default function NotificationsPage() {
                 <motion.div variants={stagger} initial="hidden" animate="show">
                     {/* Header */}
                     <motion.div variants={fadeUp} className="flex items-center gap-4 mb-8">
-                        <button onClick={() => router.back()} className="w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center">
+                        <motion.button whileTap={{ scale: 0.95 }} onClick={() => router.back()} className="w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
-                        </button>
+                        </motion.button>
                         <div>
                             <h1 className="text-2xl font-bold text-white">Notifications</h1>
                             <p className="text-white/40 text-sm">Manage your reminders</p>
@@ -89,13 +89,14 @@ export default function NotificationsPage() {
                                     <p className="text-sm font-semibold text-white">{item.label}</p>
                                     <p className="text-xs text-white/30 mt-0.5">{item.desc}</p>
                                 </div>
-                                <button
+                                <motion.button
                                     onClick={() => toggle(item.key)}
+                                    whileTap={{ scale: 0.95 }}
                                     className="toggle-switch"
                                     data-active={String(settings[item.key])}
                                 >
                                     <span className="toggle-knob" />
-                                </button>
+                                </motion.button>
                             </motion.div>
                         ))}
                     </div>

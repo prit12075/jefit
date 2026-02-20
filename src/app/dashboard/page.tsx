@@ -10,6 +10,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 const stagger = {
   hidden: { opacity: 0 },
@@ -57,6 +58,11 @@ export default function DashboardPage() {
     if (h < 17) return "Good Afternoon";
     return "Good Evening";
   };
+
+  const actualTrendData = stats.progressHistory
+    .filter((entry) => typeof entry.weight === "number")
+    .slice(-7)
+    .map((entry) => ({ date: entry.date.slice(5), weight: entry.weight }));
 
   return (
     <div className="min-h-screen bg-surface">
@@ -176,15 +182,65 @@ export default function DashboardPage() {
 
           {/* Predicted vs Actual */}
           {profile.goalTimeline && profile.targetWeight && (
-            <motion.div variants={fadeUp} className="glass-card p-5 mb-6">
-              <div className="flex items-center justify-between mb-2">
-                <h2 className="font-semibold text-white">Predicted vs Actual</h2>
-                <span className="text-[10px] px-2 py-1 rounded-full bg-brand-500/15 text-brand-300">
-                  {profile.weeklyFrequency} days/week
-                </span>
+            <motion.div variants={fadeUp} className="grid grid-cols-1 gap-3 mb-6">
+              <div className="glass-card p-5">
+                <div className="flex items-center justify-between mb-2">
+                  <h2 className="font-semibold text-white">Predicted vs Actual</h2>
+                  <span className="text-[10px] px-2 py-1 rounded-full bg-brand-500/15 text-brand-300">
+                    {profile.weeklyFrequency} days/week
+                  </span>
+                </div>
+                <p className="text-xs text-white/35 mb-3">Your AI projection updates as actual check-ins come in.</p>
+                <ProgressProjectionChart profile={profile} progressHistory={stats.progressHistory} compact />
               </div>
-              <p className="text-xs text-white/35 mb-3">Your AI projection updates as actual check-ins come in.</p>
-              <ProgressProjectionChart profile={profile} progressHistory={stats.progressHistory} compact />
+
+              <div className="glass-card p-5">
+                <div className="flex items-center justify-between mb-2">
+                  <h2 className="font-semibold text-white">Actual Progress</h2>
+                  <span className="text-[10px] px-2 py-1 rounded-full bg-white/[0.08] text-white/60">
+                    Last 7 entries
+                  </span>
+                </div>
+                <p className="text-xs text-white/35 mb-3">Real check-ins from your recent workouts.</p>
+                {actualTrendData.length > 0 ? (
+                  <div className="h-36">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={actualTrendData} margin={{ top: 6, right: 6, left: -18, bottom: 0 }}>
+                        <defs>
+                          <linearGradient id="actualDashboardGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="rgb(var(--brand-secondary-rgb))" stopOpacity={0.32} />
+                            <stop offset="100%" stopColor="rgb(var(--brand-secondary-rgb))" stopOpacity={0} />
+                          </linearGradient>
+                        </defs>
+                        <XAxis dataKey="date" tick={{ fill: "rgba(255,255,255,0.3)", fontSize: 9 }} axisLine={false} tickLine={false} />
+                        <YAxis tick={{ fill: "rgba(255,255,255,0.3)", fontSize: 9 }} axisLine={false} tickLine={false} domain={["auto", "auto"]} />
+                        <Tooltip
+                          contentStyle={{
+                            borderRadius: 12,
+                            border: "1px solid rgba(255,255,255,0.1)",
+                            background: "rgba(10,10,20,0.95)",
+                          }}
+                          formatter={(value: number) => [`${value} kg`, "Weight"]}
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="weight"
+                          stroke="rgb(var(--brand-secondary-rgb))"
+                          strokeWidth={2.2}
+                          fill="url(#actualDashboardGrad)"
+                          connectNulls
+                          isAnimationActive
+                          animationDuration={850}
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+                ) : (
+                  <div className="h-36 rounded-2xl border border-white/[0.06] bg-white/[0.02] flex items-center justify-center text-xs text-white/35">
+                    Log your first workout to see actual trend.
+                  </div>
+                )}
+              </div>
             </motion.div>
           )}
 

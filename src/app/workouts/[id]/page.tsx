@@ -4,6 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { getExerciseById, categoryInfo } from "@/data/exercises";
 import BottomNav from "@/components/BottomNav";
+import ExerciseIllustration from "@/components/ExerciseIllustration";
 
 const fadeUp = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.4 } } };
 
@@ -44,6 +45,7 @@ export default function ExerciseDetailPage() {
           <motion.button
             variants={fadeUp}
             onClick={() => router.back()}
+            whileTap={{ scale: 0.96 }}
             className="flex items-center gap-2 text-white/50 hover:text-white transition-colors mb-6"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -66,8 +68,15 @@ export default function ExerciseDetailPage() {
               </div>
             ) : (
               <div className="w-full aspect-video rounded-3xl border border-white/[0.08] bg-white/[0.03] flex items-center justify-center">
-                <div className="text-center">
-                  <div className="text-5xl mb-2">{categoryInfo[exercise.category]?.icon || "💪"}</div>
+                <div className="text-center flex flex-col items-center">
+                  <div className="w-20 h-20 rounded-2xl border border-white/[0.08] bg-white/[0.04] flex items-center justify-center mb-2">
+                    <ExerciseIllustration
+                      exerciseId={exercise.id}
+                      exerciseName={exercise.name}
+                      category={exercise.category}
+                      size={56}
+                    />
+                  </div>
                   <p className="text-white/30 text-sm">Video placeholder</p>
                 </div>
               </div>
