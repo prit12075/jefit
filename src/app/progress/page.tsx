@@ -20,6 +20,18 @@ import {
 const stagger = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.08 } } };
 const fadeUp = { hidden: { opacity: 0, y: 15 }, show: { opacity: 1, y: 0, transition: { duration: 0.35 } } };
 
+// Placeholder data for empty state — shows the last 7 days with zero values
+function getEmptyDays() {
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const label = `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    days.push({ date: label, calories: 0, duration: 0, weight: 0 });
+  }
+  return days;
+}
+
 export default function ProgressPage() {
   const { profile, stats } = useApp();
   const router = useRouter();
@@ -30,18 +42,15 @@ export default function ProgressPage() {
 
   if (!profile) return null;
 
-  const weightData = stats.progressHistory
-    .filter((e) => e.weight)
-    .map((e) => ({
-      date: e.date.slice(5),
-      weight: e.weight,
-    }));
+  const hasData = stats.progressHistory.length > 0;
 
-  const calorieData = stats.progressHistory.map((e) => ({
-    date: e.date.slice(5),
-    calories: e.caloriesBurned,
-    duration: e.workoutDuration,
-  }));
+  const weightData = hasData
+    ? stats.progressHistory.filter((e) => e.weight).map((e) => ({ date: e.date.slice(5), weight: e.weight }))
+    : getEmptyDays().map((d) => ({ date: d.date, weight: 0 }));
+
+  const calorieData = hasData
+    ? stats.progressHistory.map((e) => ({ date: e.date.slice(5), calories: e.caloriesBurned, duration: e.workoutDuration }))
+    : getEmptyDays();
 
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
@@ -97,35 +106,37 @@ export default function ProgressPage() {
             </div>
           </motion.div>
 
-          {/* Weight chart */}
-          {weightData.length > 1 && (
-            <motion.div variants={fadeUp} className="glass-card p-5 mb-6">
-              <h2 className="font-semibold text-white mb-1">Weight Progress</h2>
-              <p className="text-xs text-white/30 mb-4">Last {weightData.length} entries</p>
-              <div className="h-48">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={weightData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="weightGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#0090ff" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#0090ff" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                    <XAxis dataKey="date" tick={{ fill: "rgba(255,255,255,0.3)", fontSize: 10 }} axisLine={false} tickLine={false} />
-                    <YAxis domain={["auto", "auto"]} tick={{ fill: "rgba(255,255,255,0.3)", fontSize: 10 }} axisLine={false} tickLine={false} />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Area type="monotone" dataKey="weight" stroke="#0090ff" strokeWidth={2} fill="url(#weightGrad)" dot={{ fill: "#0090ff", strokeWidth: 0, r: 3 }} />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            </motion.div>
-          )}
+          {/* Weight chart — always visible */}
+          <motion.div variants={fadeUp} className="glass-card p-5 mb-6">
+            <h2 className="font-semibold text-white mb-1">Weight Progress</h2>
+            <p className="text-xs text-white/30 mb-4">
+              {hasData ? `Last ${weightData.length} entries` : "Start logging to see your trend"}
+            </p>
+            <div className="h-48">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={weightData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="weightGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#0090ff" stopOpacity={hasData ? 0.3 : 0.05} />
+                      <stop offset="95%" stopColor="#0090ff" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+                  <XAxis dataKey="date" tick={{ fill: "rgba(255,255,255,0.3)", fontSize: 10 }} axisLine={false} tickLine={false} />
+                  <YAxis domain={hasData ? ["auto", "auto"] : [0, 100]} tick={{ fill: "rgba(255,255,255,0.3)", fontSize: 10 }} axisLine={false} tickLine={false} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Area type="monotone" dataKey="weight" stroke={hasData ? "#0090ff" : "rgba(0,144,255,0.2)"} strokeWidth={2} fill="url(#weightGrad)" dot={hasData ? { fill: "#0090ff", strokeWidth: 0, r: 3 } : false} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </motion.div>
 
-          {/* Calories chart */}
+          {/* Calories chart — always visible */}
           <motion.div variants={fadeUp} className="glass-card p-5 mb-6">
             <h2 className="font-semibold text-white mb-1">Calories Burned</h2>
-            <p className="text-xs text-white/30 mb-4">Daily breakdown</p>
+            <p className="text-xs text-white/30 mb-4">
+              {hasData ? "Daily breakdown" : "Complete workouts to track calories"}
+            </p>
             <div className="h-48">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={calorieData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
@@ -137,7 +148,7 @@ export default function ProgressPage() {
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
                   <XAxis dataKey="date" tick={{ fill: "rgba(255,255,255,0.3)", fontSize: 10 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: "rgba(255,255,255,0.3)", fontSize: 10 }} axisLine={false} tickLine={false} />
+                  <YAxis domain={hasData ? ["auto", "auto"] : [0, 500]} tick={{ fill: "rgba(255,255,255,0.3)", fontSize: 10 }} axisLine={false} tickLine={false} />
                   <Tooltip content={<CustomTooltip />} />
                   <Bar dataKey="calories" fill="url(#calGrad)" radius={[4, 4, 0, 0]} />
                 </BarChart>
@@ -145,10 +156,12 @@ export default function ProgressPage() {
             </div>
           </motion.div>
 
-          {/* Duration chart */}
+          {/* Duration chart — always visible */}
           <motion.div variants={fadeUp} className="glass-card p-5 mb-6">
             <h2 className="font-semibold text-white mb-1">Workout Duration</h2>
-            <p className="text-xs text-white/30 mb-4">Minutes per session</p>
+            <p className="text-xs text-white/30 mb-4">
+              {hasData ? "Minutes per session" : "Track your workout time"}
+            </p>
             <div className="h-48">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={calorieData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
@@ -160,7 +173,7 @@ export default function ProgressPage() {
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
                   <XAxis dataKey="date" tick={{ fill: "rgba(255,255,255,0.3)", fontSize: 10 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: "rgba(255,255,255,0.3)", fontSize: 10 }} axisLine={false} tickLine={false} />
+                  <YAxis domain={hasData ? ["auto", "auto"] : [0, 60]} tick={{ fill: "rgba(255,255,255,0.3)", fontSize: 10 }} axisLine={false} tickLine={false} />
                   <Tooltip content={<CustomTooltip />} />
                   <Bar dataKey="duration" fill="url(#durGrad)" radius={[4, 4, 0, 0]} />
                 </BarChart>
@@ -171,29 +184,36 @@ export default function ProgressPage() {
           {/* Activity History */}
           <motion.div variants={fadeUp}>
             <h2 className="section-title mb-4">Recent Activity</h2>
-            <div className="space-y-3">
-              {stats.progressHistory.slice().reverse().map((entry, i) => (
-                <div key={i} className="glass-card p-4 flex items-center gap-4">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg ${
-                    entry.workoutCompleted ? "bg-green-500/20" : "bg-white/[0.05]"
-                  }`}>
-                    {entry.workoutCompleted ? "✅" : "😴"}
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-white">
-                      {entry.workoutCompleted ? "Workout Completed" : "Rest Day"}
-                    </p>
-                    <p className="text-xs text-white/30">{entry.date}</p>
-                  </div>
-                  {entry.workoutCompleted && (
-                    <div className="text-right">
-                      <p className="text-sm font-semibold text-accent-coral">{entry.caloriesBurned} cal</p>
-                      <p className="text-xs text-white/30">{entry.workoutDuration} min</p>
+            {stats.progressHistory.length > 0 ? (
+              <div className="space-y-3">
+                {stats.progressHistory.slice().reverse().map((entry, i) => (
+                  <div key={i} className="glass-card p-4 flex items-center gap-4">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg ${entry.workoutCompleted ? "bg-green-500/20" : "bg-white/[0.05]"
+                      }`}>
+                      {entry.workoutCompleted ? "✅" : "😴"}
                     </div>
-                  )}
-                </div>
-              ))}
-            </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-white">
+                        {entry.workoutCompleted ? "Workout Completed" : "Rest Day"}
+                      </p>
+                      <p className="text-xs text-white/30">{entry.date}</p>
+                    </div>
+                    {entry.workoutCompleted && (
+                      <div className="text-right">
+                        <p className="text-sm font-semibold text-accent-coral">{entry.caloriesBurned} cal</p>
+                        <p className="text-xs text-white/30">{entry.workoutDuration} min</p>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="glass-card p-8 text-center">
+                <div className="text-4xl mb-3">🚀</div>
+                <h3 className="text-lg font-semibold text-white mb-2">No Activity Yet</h3>
+                <p className="text-white/40 text-sm">Complete your first workout and your progress will show up here!</p>
+              </div>
+            )}
           </motion.div>
         </motion.div>
       </div>
@@ -201,3 +221,4 @@ export default function ProgressPage() {
     </div>
   );
 }
+

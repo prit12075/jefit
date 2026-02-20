@@ -1,9 +1,12 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { useAuth } from "@/context/AuthContext";
+import { useApp } from "@/context/AppContext";
+import Image from "next/image";
 
 type AuthView = "login" | "signup" | "forgot";
 
@@ -18,7 +21,16 @@ export default function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   const { login, signup, loginWithGoogle, loginWithApple, forgotPassword } = useAuth();
+  const { isOnboarded } = useApp();
   const router = useRouter();
+  const { status } = useSession();
+
+  // Redirect based on onboarding status when already authenticated
+  useEffect(() => {
+    if (status === "authenticated") {
+      router.replace(isOnboarded ? "/dashboard" : "/onboarding");
+    }
+  }, [status, router, isOnboarded]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,7 +40,8 @@ export default function AuthPage() {
       if (view === "login") {
         if (!email || !password) { setError("Please fill in all fields"); setLoading(false); return; }
         await login(email, password);
-        router.push("/dashboard");
+        // Check if user already completed onboarding
+        router.push(isOnboarded ? "/dashboard" : "/onboarding");
       } else if (view === "signup") {
         if (!name || !email || !password) { setError("Please fill in all fields"); setLoading(false); return; }
         if (password.length < 6) { setError("Password must be at least 6 characters"); setLoading(false); return; }
@@ -98,8 +111,8 @@ export default function AuthPage() {
           transition={{ duration: 0.5, delay: 0.2 }}
           className="text-center mb-8"
         >
-          <div className="w-20 h-20 rounded-3xl bg-gradient-brand flex items-center justify-center text-4xl mx-auto mb-4 shadow-glow">
-            💪
+          <div className="w-20 h-20 rounded-3xl bg-gradient-brand flex items-center justify-center mx-auto mb-4 shadow-glow overflow-hidden">
+            <Image src="/jefit-logo.png" alt="JEFIT" width={80} height={80} className="object-cover" />
           </div>
           <h1 className="text-3xl font-bold text-white tracking-tight">JEFIT</h1>
           <p className="text-white/40 text-sm mt-1">Your premium fitness companion</p>

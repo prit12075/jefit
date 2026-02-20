@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
+import { useAuth } from "@/context/AuthContext";
+import Image from "next/image";
 import {
   UserProfile,
   FitnessGoal,
@@ -35,11 +37,12 @@ const slideVariants = {
 export default function OnboardingPage() {
   const router = useRouter();
   const { setProfile, generatePlan } = useApp();
+  const { user } = useAuth();
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
 
-  // Form state
-  const [name, setName] = useState("");
+  // Form state — pre-fill name from Google/Apple login
+  const [name, setName] = useState(user?.displayName || "");
   const [age, setAge] = useState("");
   const [gender, setGender] = useState<"male" | "female" | "other">("male");
   const [height, setHeight] = useState("");
@@ -129,14 +132,20 @@ export default function OnboardingPage() {
           >
             {step === 0 && (
               <div className="flex flex-col items-center text-center pt-12">
-                <div className="w-24 h-24 rounded-full bg-gradient-brand flex items-center justify-center text-5xl mb-8 shadow-glow">
-                  💪
+                <div className="w-24 h-24 rounded-full bg-gradient-brand flex items-center justify-center mb-8 shadow-glow overflow-hidden">
+                  <Image src="/jefit-logo.png" alt="JEFIT" width={96} height={96} className="object-cover" />
                 </div>
                 <h1 className="text-4xl font-bold text-white mb-4 tracking-tight">
-                  Welcome to <span className="gradient-text">JEFIT</span>
+                  {user?.displayName ? (
+                    <>Hello {user.displayName.split(' ')[0]}! 👋</>
+                  ) : (
+                    <>Welcome to <span className="gradient-text">JEFIT</span></>
+                  )}
                 </h1>
                 <p className="text-white/50 text-lg max-w-sm leading-relaxed">
-                  Your personal AI-powered fitness companion. Let&apos;s build your perfect workout plan in just a few steps.
+                  {user?.displayName
+                    ? "Let's build your perfect workout plan in just a few steps."
+                    : "Your personal AI-powered fitness companion. Let's build your perfect workout plan in just a few steps."}
                 </p>
               </div>
             )}
@@ -195,11 +204,10 @@ export default function OnboardingPage() {
                     <button
                       key={g.value}
                       onClick={() => setFitnessGoal(g.value)}
-                      className={`w-full text-left p-4 rounded-2xl border transition-all duration-300 ${
-                        fitnessGoal === g.value
+                      className={`w-full text-left p-4 rounded-2xl border transition-all duration-300 ${fitnessGoal === g.value
                           ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
                           : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center gap-4">
                         <span className="text-2xl">{g.icon}</span>
@@ -227,11 +235,10 @@ export default function OnboardingPage() {
                     <button
                       key={l.value}
                       onClick={() => setExperienceLevel(l.value)}
-                      className={`w-full text-left p-5 rounded-2xl border transition-all duration-300 ${
-                        experienceLevel === l.value
+                      className={`w-full text-left p-5 rounded-2xl border transition-all duration-300 ${experienceLevel === l.value
                           ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
                           : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center gap-4">
                         <span className="text-3xl">{l.icon}</span>
@@ -259,11 +266,10 @@ export default function OnboardingPage() {
                     <button
                       key={w.value}
                       onClick={() => setWorkoutPref(w.value)}
-                      className={`w-full text-left p-5 rounded-2xl border transition-all duration-300 ${
-                        workoutPref === w.value
+                      className={`w-full text-left p-5 rounded-2xl border transition-all duration-300 ${workoutPref === w.value
                           ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
                           : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center gap-4">
                         <span className="text-3xl">{w.icon}</span>
@@ -293,11 +299,10 @@ export default function OnboardingPage() {
                     <button
                       key={e.value}
                       onClick={() => toggleEquipment(e.value)}
-                      className={`p-4 rounded-2xl border text-center transition-all duration-300 ${
-                        equipment.includes(e.value)
+                      className={`p-4 rounded-2xl border text-center transition-all duration-300 ${equipment.includes(e.value)
                           ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
                           : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
-                      }`}
+                        }`}
                     >
                       <div className="text-3xl mb-2">{e.icon}</div>
                       <div className="font-medium text-white text-sm">{e.label}</div>
@@ -317,17 +322,16 @@ export default function OnboardingPage() {
                     { value: "chest", label: "Chest", icon: "🫁" },
                     { value: "back", label: "Back", icon: "🔙" },
                     { value: "legs", label: "Legs", icon: "🦵" },
-                    { value: "arms", label: "Arms", icon: "💪" },
+                    { value: "arms", label: "Arms", icon: "🦾" },
                     { value: "core", label: "Core", icon: "🎯" },
                   ] as const).map((t) => (
                     <button
                       key={t.value}
                       onClick={() => toggleTarget(t.value)}
-                      className={`p-4 rounded-2xl border text-center transition-all duration-300 ${
-                        targetAreas.includes(t.value)
+                      className={`p-4 rounded-2xl border text-center transition-all duration-300 ${targetAreas.includes(t.value)
                           ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
                           : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
-                      }`}
+                        }`}
                     >
                       <div className="text-3xl mb-2">{t.icon}</div>
                       <div className="font-medium text-white text-sm">{t.label}</div>
@@ -349,11 +353,10 @@ export default function OnboardingPage() {
                       <button
                         key={t}
                         onClick={() => setTimeAvailability(t)}
-                        className={`py-4 rounded-2xl border text-center transition-all duration-300 ${
-                          timeAvailability === t
+                        className={`py-4 rounded-2xl border text-center transition-all duration-300 ${timeAvailability === t
                             ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
                             : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
-                        }`}
+                          }`}
                       >
                         <div className="text-xl font-bold text-white">{t}</div>
                         <div className="text-xs text-white/40">min</div>
@@ -369,11 +372,10 @@ export default function OnboardingPage() {
                       <button
                         key={d}
                         onClick={() => setWeeklyFrequency(d)}
-                        className={`py-4 rounded-2xl border text-center transition-all duration-300 ${
-                          weeklyFrequency === d
+                        className={`py-4 rounded-2xl border text-center transition-all duration-300 ${weeklyFrequency === d
                             ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
                             : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
-                        }`}
+                          }`}
                       >
                         <div className="text-xl font-bold text-white">{d}</div>
                         <div className="text-xs text-white/40">days</div>
@@ -398,11 +400,10 @@ export default function OnboardingPage() {
                     <button
                       key={d.value}
                       onClick={() => setDietaryPref(d.value)}
-                      className={`w-full text-left p-4 rounded-2xl border transition-all duration-300 ${
-                        dietaryPref === d.value
+                      className={`w-full text-left p-4 rounded-2xl border transition-all duration-300 ${dietaryPref === d.value
                           ? "border-brand-500/50 bg-brand-500/10 shadow-glow/10"
                           : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center gap-4">
                         <span className="text-2xl">{d.icon}</span>

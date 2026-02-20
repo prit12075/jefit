@@ -19,20 +19,12 @@ interface AppContextType {
 }
 
 const defaultStats: UserStats = {
-  currentStreak: 3,
-  longestStreak: 14,
-  totalWorkouts: 47,
-  totalCaloriesBurned: 12840,
-  totalMinutes: 2115,
-  progressHistory: [
-    { date: "2026-02-14", weight: 78, workoutCompleted: true, caloriesBurned: 320, workoutDuration: 45, exercisesCompleted: 6 },
-    { date: "2026-02-15", weight: 77.8, workoutCompleted: true, caloriesBurned: 280, workoutDuration: 35, exercisesCompleted: 5 },
-    { date: "2026-02-16", weight: 77.5, workoutCompleted: false, caloriesBurned: 0, workoutDuration: 0, exercisesCompleted: 0 },
-    { date: "2026-02-17", weight: 77.6, workoutCompleted: true, caloriesBurned: 410, workoutDuration: 50, exercisesCompleted: 8 },
-    { date: "2026-02-18", weight: 77.3, workoutCompleted: true, caloriesBurned: 350, workoutDuration: 40, exercisesCompleted: 7 },
-    { date: "2026-02-19", weight: 77.1, workoutCompleted: true, caloriesBurned: 290, workoutDuration: 38, exercisesCompleted: 6 },
-    { date: "2026-02-20", weight: 76.9, workoutCompleted: false, caloriesBurned: 0, workoutDuration: 0, exercisesCompleted: 0 },
-  ],
+  currentStreak: 0,
+  longestStreak: 0,
+  totalWorkouts: 0,
+  totalCaloriesBurned: 0,
+  totalMinutes: 0,
+  progressHistory: [],
 };
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -55,7 +47,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (savedStats) setStatsState(JSON.parse(savedStats));
       if (savedPlan) setWeeklyPlanState(JSON.parse(savedPlan));
       if (savedCompleted) setCompletedToday(JSON.parse(savedCompleted));
-    } catch {}
+    } catch { }
     setLoaded(true);
   }, []);
 

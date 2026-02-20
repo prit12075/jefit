@@ -62,11 +62,10 @@ export default function PlanPage() {
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
                       <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg ${
-                          isToday ? "bg-brand-500/20" : "bg-white/[0.05]"
-                        }`}
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg ${isToday ? "bg-brand-500/20" : "bg-white/[0.05]"
+                          }`}
                       >
-                        {day.isRestDay ? "😴" : "💪"}
+                        {day.isRestDay ? "😴" : "🏋️"}
                       </div>
                       <div>
                         <div className="flex items-center gap-2">

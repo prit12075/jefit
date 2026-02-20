@@ -142,7 +142,7 @@ export default function WorkoutSessionPage() {
         <div className="flex-1 relative z-10 px-6 flex flex-col items-center justify-center text-center">
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
             <div className="w-20 h-20 rounded-3xl bg-gradient-brand flex items-center justify-center text-4xl mx-auto mb-6 shadow-glow">
-              💪
+              ⚡
             </div>
             <h1 className="text-3xl font-bold text-white mb-2">{todayPlan.label}</h1>
             <p className="text-white/40 mb-2">{todayPlan.day}</p>
@@ -327,9 +327,8 @@ export default function WorkoutSessionPage() {
           {todayExercises.map((_, i) => (
             <motion.div
               key={i}
-              className={`w-1.5 h-1.5 rounded-full transition-all ${
-                i < currentIndex ? "bg-brand-500" : i === currentIndex ? "bg-brand-400 w-4" : "bg-white/10"
-              }`}
+              className={`w-1.5 h-1.5 rounded-full transition-all ${i < currentIndex ? "bg-brand-500" : i === currentIndex ? "bg-brand-400 w-4" : "bg-white/10"
+                }`}
               layout
             />
           ))}
@@ -479,8 +478,8 @@ export default function WorkoutSessionPage() {
             {currentSet === currentExercise?.sets && currentIndex === todayExercises.length - 1
               ? "Finish Workout 🎉"
               : currentSet === currentExercise?.sets
-              ? "Complete Exercise ✓"
-              : "Complete Set"}
+                ? "Complete Exercise ✓"
+                : "Complete Set"}
           </motion.button>
         </div>
       )}

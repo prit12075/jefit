@@ -185,17 +185,16 @@ export default function DashboardPage() {
                     <motion.div
                       key={day.day}
                       whileTap={{ scale: 0.95 }}
-                      className={`flex-shrink-0 w-16 py-3 rounded-2xl text-center border transition-all ${
-                        isToday
+                      className={`flex-shrink-0 w-16 py-3 rounded-2xl text-center border transition-all ${isToday
                           ? "border-brand-500/50 bg-brand-500/10"
                           : "border-white/[0.06] bg-white/[0.03]"
-                      }`}
+                        }`}
                     >
                       <div className={`text-[10px] font-medium ${isToday ? "text-brand-400" : "text-white/30"}`}>
                         {day.day.slice(0, 3)}
                       </div>
                       <div className="text-lg mt-1">
-                        {day.isRestDay ? "😴" : "💪"}
+                        {day.isRestDay ? "😴" : "🏋️"}
                       </div>
                       <div className={`text-[10px] mt-1 ${isToday ? "text-brand-400" : "text-white/40"}`}>
                         {day.isRestDay ? "Rest" : `${day.exercises.length} ex`}

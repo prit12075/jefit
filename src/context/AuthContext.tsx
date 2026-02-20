@@ -114,12 +114,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Real Google OAuth login
   const loginWithGoogle = async () => {
-    await nextAuthSignIn("google", { callbackUrl: "/dashboard" });
+    await nextAuthSignIn("google", { callbackUrl: "/onboarding" });
   };
 
   // Real Apple OAuth login
   const loginWithApple = async () => {
-    await nextAuthSignIn("apple", { callbackUrl: "/dashboard" });
+    await nextAuthSignIn("apple", { callbackUrl: "/onboarding" });
   };
 
   const forgotPassword = async (_email: string) => {
